@@ -187,7 +187,7 @@ export const config: SiteConfig = {
     preset: 'ledger',
     defaultMode: 'system',
     allowToggle: true,
-    demoSwitcher: true,
+    demoSwitcher: false,
   },
   home: {
     hero: {
