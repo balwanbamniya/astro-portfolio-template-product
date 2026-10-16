@@ -1,0 +1,2 @@
+# Keep sales/marketing assets out of the buyer zip (`pnpm package` uses git archive).
+marketing/ export-ignore

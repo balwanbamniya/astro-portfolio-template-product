@@ -237,6 +237,24 @@
     margin-inline: calc(50% - 50vw);
   }
 
+  /* With the chapter rail showing, wide figures hang off the text column's
+     left edge and extend into the right margin only, so they never run
+     under the sticky TOC. Full bleeds pass over it instead. */
+  @media (min-width: 80rem) {
+    .article-grid:has([data-toc]) {
+      container-type: inline-size;
+    }
+    .article-grid:has([data-toc]) .breakout {
+      --bw: calc((100cqi + 100%) / 2);
+      margin-inline: 0;
+    }
+    .article-grid:has([data-toc]) .bleed {
+      position: relative;
+      z-index: 1;
+      background: var(--s-bg, var(--paper));
+    }
+  }
+
   .prose-folio > .breakout,
   .prose-folio > .bleed,
   .prose-folio > figure,
