@@ -1,11 +1,60 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/sections/Hero.astro';
+import SelectedWork from '../components/sections/SelectedWork.astro';
+import Figures from '../components/sections/Figures.astro';
+import ServicesList from '../components/sections/ServicesList.astro';
+import Clients from '../components/sections/Clients.astro';
+import Testimonial from '../components/sections/Testimonial.astro';
+import JournalList from '../components/sections/JournalList.astro';
+import CtaBand from '../components/sections/CtaBand.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import { config } from '../site.config';
+import { getJournal, getWork } from '../lib/content';
+import { plain } from '../lib/utils';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const work = await getWork();
+const featured = (work.filter((w) => w.data.featured).length ? work.filter((w) => w.data.featured) : work).slice(0, 5);
+const posts = config.features.journal ? (await getJournal()).slice(0, 3) : [];
+
+// Only render sections that have content, numbered in order.
+const sections = config.home.sections.filter((s) => {
+  if (s === 'work') return featured.length > 0;
+  if (s === 'journal') return posts.length > 0;
+  return true;
+});
+const numbered = sections.filter((s) => s !== 'cta');
+const num = (s: (typeof sections)[number]) => numbered.indexOf(s as never) + 1;
+const contents = numbered.slice(0, 4).map((s) => ({ label: plain(config.home.headings[s as Exclude<typeof s, 'cta'>].kicker), href: `#${s}` }));
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<BaseLayout description={config.site.description}>
+  <Hero contents={contents} />
+  {
+    sections.map((s) => {
+      switch (s) {
+        case 'work':
+          return <SelectedWork entries={featured} number={num(s)} />;
+        case 'figures':
+          return <Figures number={num(s)} />;
+        case 'services':
+          return <ServicesList number={num(s)} />;
+        case 'clients':
+          return <Clients number={num(s)} />;
+        case 'testimonial':
+          return <Testimonial number={num(s)} />;
+        case 'journal':
+          return (
+            <section id="journal" class="page section" aria-label="Journal">
+              <SectionHeader number={num(s)} {...config.home.headings.journal} action={{ label: 'All entries', href: '/journal' }} />
+              <div class="mt-12 md:mt-16">
+                <JournalList entries={posts} />
+              </div>
+            </section>
+          );
+        case 'cta':
+          return <CtaBand />;
+      }
+    })
+  }
+</BaseLayout>

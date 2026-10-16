@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import { config } from '../../site.config';
+
+interface Props {
+  number?: number;
+}
+const { number } = Astro.props;
+const all = await getCollection('testimonials');
+const t = all.find((x) => x.data.featured) ?? all[0];
+---
+
+{
+  t && (
+    <section id="testimonial" class="page section" aria-label="Testimonial">
+      <figure class="grid-page gap-y-8 border-t border-ink pt-3">
+        <p class="kicker col-span-full flex gap-3" data-reveal="fade">
+          {number && <span class="text-accent-text">{String(number).padStart(2, '0')}</span>}
+          <span>{config.home.headings.testimonial.kicker}</span>
+        </p>
+        <svg viewBox="0 0 80 60" class="col-span-1 mt-6 w-12 text-accent md:w-16" aria-hidden="true" data-draw>
+          <path pathLength="1" d="M6 54V32C6 16 14 8 30 6M46 54V32c0-16 8-24 24-26" fill="none" stroke="currentColor" stroke-width="3" />
+        </svg>
+        <blockquote class="col-span-full md:col-span-7 lg:col-span-9 lg:col-start-3 md:mt-6">
+          <p class="title text-balance !font-light italic" data-reveal>{t.data.quote}</p>
+        </blockquote>
+        <figcaption class="col-span-full flex items-center gap-4 lg:col-span-9 lg:col-start-3" data-reveal style="--i:2">
+          <span class="h-px w-12 bg-ink" />
+          <span>
+            <span class="block font-medium">{t.data.name}</span>
+            <span class="meta">
+              {t.data.title}, {t.data.organisation}
+            </span>
+          </span>
+        </figcaption>
+      </figure>
+    </section>
+  )
+}

@@ -1,0 +1,290 @@
+---
+/**
+ * Project cover. Renders the case study's image when one is set, otherwise a
+ * deterministic, book-cover-style generative SVG that follows the active theme.
+ *
+ *   cover: ./cover.jpg                       → image
+ *   cover: { pattern: bars, tone: accent }   → generative
+ *
+ * Patterns: arcs · grid · bars · rings · contours · stack
+ * Tones:    ink (dark plate) · accent (signal plate) · paper (light plate)
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+type Generative = { pattern: 'arcs' | 'grid' | 'bars' | 'rings' | 'contours' | 'stack'; tone: 'accent' | 'ink' | 'paper'; seed: number };
+
+interface Props {
+  cover: ImageMetadata | Generative;
+  alt?: string;
+  /** Small printed label in the top-left corner, e.g. "No. 03". */
+  number?: string;
+  /** Printed title at the bottom-left (book-cover look). */
+  label?: string;
+  aspect?: '4/3' | '16/10' | '3/4' | '1/1' | '21/9';
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+}
+
+const { cover, alt = '', number, label, aspect = '4/3', sizes = '(min-width: 64rem) 50vw, 100vw', eager = false, class: className } = Astro.props;
+const isImage = 'src' in cover;
+
+// ── Seeded PRNG so covers are stable between builds ────────────────────────
+const rand = (() => {
+  let a = (isImage ? 1 : cover.seed) * 2654435761;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+})();
+
+const [aw, ah] = aspect.split('/').map(Number) as [number, number];
+const W = 1200;
+const H = Math.round((W * ah) / aw);
+const r = (min: number, max: number) => min + rand() * (max - min);
+const ri = (min: number, max: number) => Math.floor(r(min, max + 1));
+
+type Shape =
+  | { kind: 'circle'; cx: number; cy: number; r: number; cls: string; d?: number; w?: number }
+  | { kind: 'path'; d: string; cls: string; delay?: number; w?: number }
+  | { kind: 'rect'; x: number; y: number; w: number; h: number; cls: string; pop?: boolean; delay?: number; rot?: number };
+
+const shapes: Shape[] = [];
+
+if (!isImage) {
+  const p = cover.pattern;
+  if (p === 'arcs') {
+    const cx = W * r(0.62, 0.86);
+    const cy = H * r(0.7, 1.0);
+    const step = r(54, 78);
+    const accentAt = ri(3, 6);
+    for (let i = 1; i < 18; i++) {
+      shapes.push({ kind: 'circle', cx, cy, r: i * step, cls: i === accentAt ? 'c-accent' : 'c-line', d: i * 0.18, w: i === accentAt ? 4 : 1.75 });
+    }
+    shapes.push({ kind: 'circle', cx, cy, r: 9, cls: 'c-dot' });
+  }
+
+  if (p === 'grid') {
+    const cell = 100;
+    const cols = Math.ceil(W / cell);
+    const rows = Math.ceil(H / cell);
+    let d = '';
+    for (let c = 1; c < cols; c++) d += `M${c * cell} 0V${H}`;
+    for (let rr = 1; rr < rows; rr++) d += `M0 ${rr * cell}H${W}`;
+    shapes.push({ kind: 'path', d, cls: 'c-line', w: 1 });
+    const filled = new Set<string>();
+    for (let i = 0; i < 16; i++) {
+      const c = ri(0, cols - 1);
+      const rr = ri(0, rows - 1);
+      const key = `${c}:${rr}`;
+      if (filled.has(key)) continue;
+      filled.add(key);
+      shapes.push({ kind: 'rect', x: c * cell, y: rr * cell, w: cell, h: cell, cls: i < 2 ? 'c-accent-fill' : 'c-soft', pop: true, delay: i * 0.4 });
+    }
+  }
+
+  if (p === 'bars') {
+    const n = 14;
+    const base = H * 0.86;
+    const left = W * 0.1;
+    const gap = (W * 0.8) / n;
+    const bw = gap * 0.56;
+    shapes.push({ kind: 'path', d: `M${left - 20} ${base}H${W - left + 20}`, cls: 'c-line', w: 1.5 });
+    let h = H * r(0.12, 0.2);
+    for (let i = 0; i < n; i++) {
+      h = Math.min(H * 0.7, Math.max(H * 0.08, h + H * r(-0.04, 0.085)));
+      const x = left + i * gap + (gap - bw) / 2;
+      shapes.push({ kind: 'rect', x, y: base - h, w: bw, h, cls: i === n - 1 ? 'c-accent-fill' : i % 4 === 0 ? 'c-soft-strong' : 'c-soft', pop: true, delay: i * 0.25 });
+    }
+    // Trend line across the bar tops.
+    shapes.push({ kind: 'path', d: `M${left} ${base - H * 0.12}C${W * 0.4} ${base - H * 0.2} ${W * 0.6} ${base - H * 0.5} ${W - left} ${base - H * 0.6}`, cls: 'c-accent', delay: 2, w: 2.5 });
+  }
+
+  if (p === 'rings') {
+    const clusters = 3;
+    for (let k = 0; k < clusters; k++) {
+      const cx = W * r(0.2, 0.85);
+      const cy = H * r(0.25, 0.8);
+      const max = ri(4, 7);
+      for (let i = 1; i <= max; i++) shapes.push({ kind: 'circle', cx, cy, r: i * r(26, 34), cls: k === 0 && i === max ? 'c-accent' : 'c-line', d: k + i * 0.2, w: k === 0 && i === max ? 4 : 1.75 });
+      if (k === 0) shapes.push({ kind: 'circle', cx, cy, r: 8, cls: 'c-dot' });
+    }
+  }
+
+  if (p === 'contours') {
+    const lines = 22;
+    const accentAt = ri(6, 12);
+    const phase = r(0, Math.PI * 2);
+    for (let i = 0; i < lines; i++) {
+      const y0 = (H / (lines + 1)) * (i + 1);
+      let d = `M-20 ${y0.toFixed(1)}`;
+      for (let x = 0; x <= W + 40; x += 40) {
+        const amp = 46 * Math.exp(-Math.pow((x - W * 0.62) / (W * 0.22), 2)) * Math.exp(-Math.pow((y0 - H * 0.5) / (H * 0.32), 2));
+        const y = y0 - amp * (1.6 + Math.sin(x / 90 + phase + i * 0.35));
+        d += `L${x} ${y.toFixed(1)}`;
+      }
+      shapes.push({ kind: 'path', d, cls: i === accentAt ? 'c-accent' : 'c-line', delay: i * 0.08, w: i === accentAt ? 3.5 : 1.6 });
+    }
+  }
+
+  if (p === 'stack') {
+    const pages = 6;
+    const pw = W * 0.38;
+    const ph = pw * 1.36;
+    const cx = W * 0.6;
+    const cy = H * 0.55;
+    for (let i = 0; i < pages; i++) {
+      const rot = -14 + i * r(3.5, 6);
+      shapes.push({ kind: 'rect', x: cx - pw / 2 + i * 14, y: cy - ph / 2 - i * 10, w: pw, h: ph, cls: i === pages - 1 ? 'c-page-top' : 'c-page', rot, pop: true, delay: i * 0.6 });
+    }
+  }
+}
+---
+
+<div class:list={['cover', !isImage && `cover--${cover.tone}`, className]} style={`aspect-ratio:${aspect}`}>
+  {
+    isImage ? (
+      <Image src={cover} alt={alt} widths={[640, 960, 1440, 1920]} sizes={sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} class="cover__img" />
+    ) : (
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" class="cover__svg" data-draw role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : 'true'}>
+        <rect width={W} height={H} class="c-bg" />
+        {shapes.map((s) =>
+          s.kind === 'circle' ? (
+            <circle cx={s.cx} cy={s.cy} r={s.r} class={s.cls} pathLength={s.cls === 'c-dot' ? undefined : 1} data-pop={s.cls === 'c-dot' ? '' : undefined} style={`--d:${s.d ?? 0};stroke-width:${s.w ?? 1.25}`} />
+          ) : s.kind === 'path' ? (
+            <path d={s.d} class={s.cls} pathLength="1" style={`--d:${s.delay ?? 0};stroke-width:${s.w ?? 1.25}`} />
+          ) : (
+            <rect x={s.x} y={s.y} width={s.w} height={s.h} class={s.cls} data-pop={s.pop ? '' : undefined} transform={s.rot ? `rotate(${s.rot} ${s.x + s.w / 2} ${s.y + s.h / 2})` : undefined} style={`--d:${s.delay ?? 0}`} />
+          ),
+        )}
+      </svg>
+    )
+  }
+  {
+    (number || label) && (
+      <div class="cover__print" aria-hidden="true">
+        {number && <span class="cover__no">{number}</span>}
+        {label && <span class="cover__label">{label}</span>}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .cover {
+    --bg: var(--ink);
+    --line: color-mix(in oklab, var(--paper) 34%, transparent);
+    --soft: color-mix(in oklab, var(--paper) 14%, transparent);
+    --soft-strong: color-mix(in oklab, var(--paper) 30%, transparent);
+    --mark: var(--accent);
+    --print: var(--paper);
+    position: relative;
+    overflow: hidden;
+    background: var(--bg);
+    border-radius: var(--radius-1);
+    isolation: isolate;
+  }
+  :global([data-theme='dark']) .cover--ink {
+    --bg: var(--paper-2);
+    --line: color-mix(in oklab, var(--ink) 30%, transparent);
+    --soft: color-mix(in oklab, var(--ink) 9%, transparent);
+    --soft-strong: color-mix(in oklab, var(--ink) 22%, transparent);
+    --print: var(--ink);
+  }
+  .cover--accent {
+    --bg: var(--accent);
+    --line: color-mix(in oklab, var(--on-accent) 42%, transparent);
+    --soft: color-mix(in oklab, var(--on-accent) 16%, transparent);
+    --soft-strong: color-mix(in oklab, var(--on-accent) 32%, transparent);
+    --mark: var(--on-accent);
+    --print: var(--on-accent);
+  }
+  .cover--paper {
+    --bg: var(--paper-2);
+    --line: color-mix(in oklab, var(--ink) 32%, transparent);
+    --soft: color-mix(in oklab, var(--ink) 8%, transparent);
+    --soft-strong: color-mix(in oklab, var(--ink) 20%, transparent);
+    --print: var(--ink);
+  }
+
+  .cover__svg,
+  .cover__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--dur-4) var(--ease-out);
+  }
+  :global(.group:hover) .cover__svg,
+  :global(.group:hover) .cover__img {
+    transform: scale(1.025);
+  }
+
+  .c-bg {
+    fill: var(--bg);
+  }
+  .c-line {
+    fill: none;
+    stroke: var(--line);
+  }
+  .c-accent {
+    fill: none;
+    stroke: var(--mark);
+  }
+  .c-dot {
+    fill: var(--mark);
+  }
+  .c-soft {
+    fill: var(--soft);
+  }
+  .c-soft-strong {
+    fill: var(--soft-strong);
+  }
+  .c-accent-fill {
+    fill: var(--mark);
+  }
+  .c-page {
+    fill: var(--bg);
+    stroke: var(--line);
+    stroke-width: 1.5;
+  }
+  .c-page-top {
+    fill: var(--soft-strong);
+    stroke: var(--mark);
+    stroke-width: 2;
+  }
+
+  .cover__print {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(1rem, 3%, 1.75rem);
+    color: var(--print);
+    pointer-events: none;
+  }
+  .cover__no {
+    font-family: var(--f-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+  .cover__label {
+    max-width: 18ch;
+    font-family: var(--f-display);
+    font-size: clamp(1.25rem, 3.4cqi, 2.4rem);
+    font-weight: var(--display-weight);
+    font-style: italic;
+    letter-spacing: var(--display-tracking);
+    line-height: 1.05;
+  }
+  .cover {
+    container-type: inline-size;
+  }
+</style>

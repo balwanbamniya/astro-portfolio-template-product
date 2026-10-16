@@ -1,0 +1,72 @@
+---
+/**
+ * The cover ornament: a measured diagram of concentric arcs, a registration
+ * mark and a scale — drawn in once on load. Pure SVG, theme-aware.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const arcs = Array.from({ length: 9 }, (_, i) => 40 + i * 34);
+---
+
+<svg viewBox="0 0 400 400" class:list={['ornament', className]} data-draw aria-hidden="true">
+  <defs>
+    <clipPath id="orn-clip"><rect width="400" height="400"></rect></clipPath>
+  </defs>
+  <g clip-path="url(#orn-clip)">
+    {arcs.map((r, i) => <circle cx="200" cy="200" r={r} pathLength="1" class:list={['orn-line', i === 4 && 'orn-accent']} style={`--d:${i * 0.35}`} />)}
+    <path d="M200 0V400M0 200H400" pathLength="1" class="orn-hair" style="--d:0" />
+    <path d="M200 200 L362 82" pathLength="1" class="orn-accent" style="--d:3" />
+    <circle cx="362" cy="82" r="5" class="orn-dot" data-pop style="--d:4"></circle>
+    <circle cx="200" cy="200" r="4" class="orn-dot" data-pop style="--d:1"></circle>
+    <g class="orn-ticks">
+      {Array.from({ length: 37 }, (_, i) => <path d={`M${20 + i * 10} 392V${i % 6 === 0 ? 378 : 386}`} />)}
+    </g>
+  </g>
+  <g class="orn-spin">
+    <circle cx="200" cy="200" r="190" class="orn-dash"></circle>
+  </g>
+</svg>
+
+<style>
+  .ornament {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .orn-line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 0.75;
+    opacity: 0.55;
+  }
+  .orn-hair {
+    fill: none;
+    stroke: var(--rule);
+    stroke-width: 0.75;
+  }
+  .orn-accent {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    opacity: 1;
+  }
+  .orn-dot {
+    fill: var(--accent);
+  }
+  .orn-ticks path {
+    stroke: var(--ink-muted);
+    stroke-width: 0.75;
+  }
+  .orn-dash {
+    fill: none;
+    stroke: var(--ink-muted);
+    stroke-width: 0.75;
+    stroke-dasharray: 1 7;
+  }
+  .orn-spin {
+    transform-origin: 200px 200px;
+    animation: spin-slow 120s linear infinite;
+  }
+</style>

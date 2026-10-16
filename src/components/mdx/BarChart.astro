@@ -1,0 +1,184 @@
+---
+/**
+ * Dependency-free bar chart.
+ * <BarChart title="Time to first value" unit="days" data={[{ label: "Before", value: 21 }, { label: "After", value: 6 }]} highlight={2} />
+ */
+import FigureFrame from './FigureFrame.astro';
+
+interface Props {
+  data: Array<{ label: string; value: number }>;
+  title?: string;
+  caption?: string;
+  source?: string;
+  unit?: string;
+  /** 1-based index of the bar to highlight in the accent colour. Defaults to the last bar. */
+  highlight?: number;
+  orientation?: 'vertical' | 'horizontal';
+  size?: 'content' | 'wide';
+  /** Override the axis maximum. */
+  max?: number;
+}
+const { data, title, caption, source, unit = '', highlight = data.length, orientation = 'vertical', size = 'content', max } = Astro.props;
+const top = max ?? Math.max(...data.map((d) => d.value)) * 1.1;
+const fmt = (n: number) => `${n.toLocaleString('en-US')}${unit && !unit.startsWith(' ') && unit.length <= 2 ? unit : ''}`;
+const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(top * t));
+const summary = data.map((d) => `${d.label}: ${d.value}${unit ? ` ${unit}` : ''}`).join('; ');
+---
+
+<FigureFrame title={title} caption={caption} source={source} size={size}>
+  <div class:list={['bars', `bars--${orientation}`]} role="img" aria-label={`${title ?? 'Bar chart'}. ${summary}`} data-reveal="fade">
+    {
+      orientation === 'vertical' ? (
+        <div class="bars__plot" style={`--n:${data.length}`}>
+          <div class="bars__grid" aria-hidden="true">
+            {ticks.reverse().map((t) => (
+              <span>
+                <em>{fmt(t)}</em>
+              </span>
+            ))}
+          </div>
+          {data.map((d, i) => (
+            <div class="bars__col">
+              <div class:list={['bars__bar', i + 1 === highlight && 'is-highlight']} style={`--h:${(d.value / top) * 100}%;--i:${i}`}>
+                <span class="bars__value">{fmt(d.value)}</span>
+              </div>
+              <span class="bars__label">{d.label}</span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <ul class="bars__rows">
+          {data.map((d, i) => (
+            <li class="bars__row">
+              <span class="bars__label">{d.label}</span>
+              <span class="bars__track">
+                <span class:list={['bars__bar', i + 1 === highlight && 'is-highlight']} style={`--w:${(d.value / top) * 100}%;--i:${i}`} />
+              </span>
+              <span class="bars__value">{fmt(d.value)}</span>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {unit && unit.length > 2 && <p class="folio mt-3">Values in {unit}</p>}
+  </div>
+</FigureFrame>
+
+<style>
+  .bars {
+    padding-top: var(--space-4);
+  }
+  .bars__plot {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: clamp(0.5rem, 2vw, 1.5rem);
+    height: clamp(14rem, 30vw, 20rem);
+    padding-left: 2.75rem;
+    padding-bottom: 2rem;
+  }
+  .bars__grid {
+    position: absolute;
+    inset: 0 0 2rem 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .bars__grid span {
+    position: relative;
+    border-top: var(--hairline) solid var(--rule);
+    height: 0;
+  }
+  .bars__grid span:last-child {
+    border-top-color: var(--ink);
+  }
+  .bars__grid em {
+    position: absolute;
+    left: 0;
+    top: -0.55rem;
+    font-style: normal;
+    font-family: var(--f-mono);
+    font-size: 0.65rem;
+    color: var(--ink-muted);
+  }
+  .bars__col {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    height: 100%;
+  }
+  .bars__plot .bars__bar {
+    width: min(100%, 4.5rem);
+  }
+  .bars__plot .bars__bar {
+    position: relative;
+    height: var(--h);
+    background: var(--chart-3);
+    border-radius: var(--radius-1) var(--radius-1) 0 0;
+    transform-origin: bottom;
+    transition: transform var(--dur-4) var(--ease-out);
+    transition-delay: calc(var(--i) * 90ms);
+  }
+  .bars .bars__bar.is-highlight {
+    background: var(--accent);
+  }
+  .bars__plot .bars__value {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 0.35rem);
+    transform: translateX(-50%);
+    font-family: var(--f-mono);
+    font-size: var(--step--2);
+    white-space: nowrap;
+  }
+  .bars__plot .bars__label {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: var(--step--2);
+    color: var(--ink-muted);
+    line-height: 1.2;
+  }
+  .bars__rows {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .bars__row {
+    display: grid;
+    grid-template-columns: minmax(5rem, 9rem) 1fr 4rem;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--step--1);
+  }
+  .bars__track {
+    height: 1.25rem;
+    background: var(--paper-2);
+    border-radius: var(--radius-1);
+    overflow: hidden;
+  }
+  .bars__rows .bars__bar {
+    display: block;
+    height: 100%;
+    width: var(--w);
+    transform-origin: left;
+    transition: transform var(--dur-4) var(--ease-out);
+    transition-delay: calc(var(--i) * 90ms);
+    background: var(--chart-3);
+  }
+  .bars__rows .bars__value {
+    font-family: var(--f-mono);
+    font-size: var(--step--2);
+    text-align: right;
+  }
+  :global(.motion) .bars:not(.is-in) .bars__plot .bars__bar {
+    transform: scaleY(0);
+  }
+  :global(.motion) .bars:not(.is-in) .bars__rows .bars__bar {
+    transform: scaleX(0);
+  }
+</style>

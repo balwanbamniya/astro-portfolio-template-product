@@ -1,0 +1,32 @@
+---
+import type { JournalEntry } from '../../lib/content';
+import { formatDate } from '../../lib/utils';
+import { readingTime } from '../../lib/content';
+
+interface Props {
+  entries: JournalEntry[];
+  headingLevel?: 'h2' | 'h3';
+}
+const { entries, headingLevel: H = 'h3' } = Astro.props;
+---
+
+<ol class="border-t border-ink">
+  {
+    entries.map((post, i) => (
+      <li class="border-b border-rule" data-reveal style={`--i:${i}`}>
+        <a href={`/journal/${post.id}`} class="group grid-page gap-y-2 py-7">
+          <time datetime={post.data.publishedAt.toISOString()} class="folio col-span-2 pt-1.5 md:col-span-2">
+            {formatDate(post.data.publishedAt)}
+          </time>
+          <span class="folio col-span-2 pt-1.5 text-right md:order-last md:col-span-2 lg:col-span-2">{readingTime(post.body)}</span>
+          <div class="col-span-full md:col-span-4 lg:col-span-8">
+            <H class="subheading transition-colors duration-300 group-hover:text-accent-text">
+              {post.data.title} <span class="arrow text-ink-muted">→</span>
+            </H>
+            <p class="meta mt-2 max-w-[60ch]">{post.data.description}</p>
+          </div>
+        </a>
+      </li>
+    ))
+  }
+</ol>

@@ -1,0 +1,102 @@
+---
+/**
+ * Floating preset switcher for public demos of the template.
+ * Enabled with `theme.demoSwitcher: true` in site.config.ts.
+ */
+import { presets, presetNames } from '../../theme/presets';
+import Icon from '../ui/Icon.astro';
+---
+
+<details class="preset-switcher no-print" data-preset-switcher>
+  <summary aria-label="Theme presets">
+    <Icon name="palette" size={18} />
+    <span class="folio !text-current">Theme</span>
+  </summary>
+  <div class="preset-switcher__panel" role="group" aria-label="Choose a theme preset">
+    <p class="kicker mb-3">Presets</p>
+    {
+      presetNames.map((name) => (
+        <button type="button" data-preset-option={name} class="preset-option">
+          <span class="flex shrink-0 overflow-hidden rounded-full border border-rule">
+            <span class="h-5 w-3" style={`background:${presets[name].light.paper}`} />
+            <span class="h-5 w-3" style={`background:${presets[name].light.ink}`} />
+            <span class="h-5 w-3" style={`background:${presets[name].light.accent}`} />
+          </span>
+          <span class="flex flex-col text-left">
+            <span class="text-step--1 font-medium">{presets[name].label}</span>
+            <span class="text-[0.75rem] leading-snug text-ink-muted">{presets[name].description}</span>
+          </span>
+        </button>
+      ))
+    }
+  </div>
+</details>
+
+<style>
+  .preset-switcher {
+    position: fixed;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    z-index: var(--z-toast);
+  }
+  .preset-switcher summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    color: var(--paper);
+    cursor: pointer;
+    list-style: none;
+    box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.35);
+  }
+  .preset-switcher summary::-webkit-details-marker {
+    display: none;
+  }
+  .preset-switcher__panel {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.5rem);
+    width: min(20rem, calc(100vw - 2rem));
+    padding: var(--space-4);
+    background: var(--paper);
+    border: var(--hairline) solid var(--rule);
+    border-radius: var(--radius-2);
+    box-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.35);
+  }
+  .preset-option {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem;
+    border-radius: var(--radius-2);
+    cursor: pointer;
+    transition: background var(--dur-1);
+  }
+  .preset-option:hover,
+  .preset-option[aria-pressed='true'] {
+    background: var(--paper-2);
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-preset-option]');
+  const sync = () => buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.presetOption === root.dataset.preset)));
+  sync();
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      const apply = () => {
+        root.dataset.preset = b.dataset.presetOption!;
+        try {
+          localStorage.setItem('folio-preset', root.dataset.preset);
+        } catch {}
+        sync();
+      };
+      if ('startViewTransition' in document) (document as any).startViewTransition(apply);
+      else apply();
+    }),
+  );
+</script>

@@ -1,0 +1,23 @@
+---
+import { config } from '../../site.config';
+import Availability from '../ui/Availability.astro';
+---
+
+<section class="page section-tight" aria-label="Book a call">
+  <div class="cta-band flex flex-col gap-6 rounded-(--radius-2) border border-ink p-6 md:flex-row md:items-center md:justify-between md:p-10" data-reveal>
+    <div class="flex flex-col gap-3">
+      <Availability />
+      <p class="subheading max-w-[30ch]">{config.home.cta.text}</p>
+    </div>
+    <div class="flex shrink-0 flex-wrap gap-3">
+      {
+        config.contact.bookingUrl && (
+          <a href={config.contact.bookingUrl} class="btn btn-primary group" target="_blank" rel="noopener">
+            Book an intro call <span class="arrow arrow-ne">↗</span>
+          </a>
+        )
+      }
+      <a href="/contact" class="btn btn-secondary">Send a brief</a>
+    </div>
+  </div>
+</section>

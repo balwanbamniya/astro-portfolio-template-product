@@ -1,0 +1,56 @@
+---
+/**
+ * Notes & sources list at the end of a case study.
+ * <Sources items={[{ label: "Internal usability study, n=24", note: "March 2026" }, { label: "WCAG 2.2", url: "https://www.w3.org/TR/WCAG22/" }]} />
+ */
+interface Props {
+  title?: string;
+  items: Array<{ label: string; url?: string; note?: string }>;
+}
+const { title = 'Notes & sources', items } = Astro.props;
+---
+
+<section class="sources" aria-label={title}>
+  <p class="kicker">{title}</p>
+  <ol>
+    {
+      items.map((s, i) => (
+        <li>
+          <span class="folio">{String(i + 1).padStart(2, '0')}</span>
+          <span>
+            {s.url ? (
+              <a href={s.url} target="_blank" rel="noopener" class="link">
+                {s.label}
+              </a>
+            ) : (
+              s.label
+            )}
+            {s.note && <span class="text-ink-muted"> — {s.note}</span>}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .sources {
+    margin-top: calc(var(--flow, 1.25em) * 3) !important;
+    padding-top: var(--space-4);
+    border-top: var(--hairline) solid var(--ink);
+    max-width: var(--measure);
+  }
+  .sources ol {
+    margin-top: var(--space-4);
+    display: grid;
+    gap: var(--space-2);
+    font-size: var(--step--1);
+  }
+  .sources li {
+    display: flex;
+    gap: var(--space-4);
+  }
+  .sources .folio {
+    padding-top: 0.2em;
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import { mdxComponents } from '../components/mdx';
+import { config } from '../site.config';
+import { presets } from '../theme/presets';
+import { getPage } from '../lib/content';
+
+const page = await getPage('colophon');
+const { Content } = await render(page.entry);
+const preset = presets[config.theme.preset];
+const swatches = [
+  ['Paper', 'var(--paper)'],
+  ['Paper 2', 'var(--paper-2)'],
+  ['Rule', 'var(--rule)'],
+  ['Ink muted', 'var(--ink-muted)'],
+  ['Ink', 'var(--ink)'],
+  ['Accent', 'var(--accent)'],
+];
+---
+
+<BaseLayout title={page.title} description={page.description}>
+  <PageHeader kicker={page.kicker} title={page.heading} lede={page.lede} folio={`Theme: ${preset.label}`} />
+
+  <section class="page" aria-label="Type specimen">
+    <div class="grid border-t border-ink md:grid-cols-3">
+      {
+        (['display', 'body', 'mono'] as const).map((role, i) => (
+          <div class="border-b border-rule py-8 md:border-r md:px-6 md:first:pl-0 md:last:border-r-0" data-reveal style={`--i:${i}`}>
+            <p class="kicker">{role}</p>
+            <p class:list={['mt-6 text-step-6 leading-none', role === 'display' && 'font-display', role === 'mono' && 'font-mono', role === 'body' && 'font-sans']}>Aa</p>
+            <p class="mt-6 font-medium">{preset.fonts[role].family}</p>
+            <p class="folio">Weights {preset.fonts[role].weights.join(' · ')}</p>
+          </div>
+        ))
+      }
+    </div>
+    <ul class="mt-10 grid grid-cols-3 gap-px overflow-hidden rounded-(--radius-1) border border-rule bg-rule md:grid-cols-6">
+      {
+        swatches.map(([name, value]) => (
+          <li class="bg-paper">
+            <span class="block aspect-[4/3]" style={`background:${value}`} />
+            <span class="folio block p-3">{name}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="page article-col py-(--section-tight)">
+    <div class="prose-folio mx-auto max-w-[46rem]">
+      <Content components={mdxComponents} />
+    </div>
+  </section>
+</BaseLayout>

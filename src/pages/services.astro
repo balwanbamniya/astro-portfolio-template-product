@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import CtaBand from '../components/sections/CtaBand.astro';
+import { getData, getPage } from '../lib/content';
+
+const services = await getData('services');
+const process = await getData('process');
+const faq = await getData('faq');
+const page = await getPage('services');
+---
+
+<BaseLayout title={page.title} description={page.description}>
+  <PageHeader kicker={page.kicker} title={page.heading} lede={page.lede} folio={`${services.length} engagements`} />
+
+  <section class="page pb-(--section)" aria-label="Engagements">
+    <ol class="border-t border-ink">
+      {
+        services.map((s, i) => (
+          <li id={s.id} class="grid-page scroll-mt-28 gap-y-6 border-b border-rule py-10 md:py-14" data-reveal>
+            <p class="numeral col-span-1 text-step-4 leading-none text-accent">{String(i + 1).padStart(2, '0')}</p>
+            <div class="col-span-3 md:col-span-4 lg:col-span-5">
+              <h2 class="heading">{s.data.title}</h2>
+              <p class="meta mt-4 max-w-[48ch]">{s.data.summary}</p>
+            </div>
+            <div class="col-span-full md:col-span-3 md:col-start-6 lg:col-span-4 lg:col-start-7">
+              <p class="kicker mb-3">Deliverables</p>
+              <ul class="space-y-2 text-step--1">
+                {s.data.deliverables.map((d) => (
+                  <li class="flex gap-3 border-b border-rule pb-2">
+                    <span class="text-accent" aria-hidden="true">—</span>
+                    {d}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <dl class="col-span-full grid grid-cols-2 gap-4 md:col-span-8 lg:col-span-2 lg:col-start-11 lg:grid-cols-1 lg:text-right">
+              <div>
+                <dt class="folio">Duration</dt>
+                <dd class="mt-1 text-step--1">{s.data.duration}</dd>
+              </div>
+              {s.data.from && (
+                <div>
+                  <dt class="folio">Investment</dt>
+                  <dd class="mt-1 text-step--1">{s.data.from}</dd>
+                </div>
+              )}
+            </dl>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="surface section" aria-label="Process">
+    <div class="page">
+      <SectionHeader number="01" {...page.section('process')} />
+      <ol class="mt-12 grid border-t border-ink sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+        {
+          process.map((p, i) => (
+            <li class="process-step border-b border-rule py-8 sm:pr-6 lg:border-r lg:px-6 lg:first:pl-0 lg:last:border-r-0" data-reveal style={`--i:${i}`}>
+              <div class="flex items-center justify-between">
+                <span class="numeral text-step-3 italic text-accent">{String(i + 1).padStart(2, '0')}</span>
+                {p.data.duration && <span class="folio">{p.data.duration}</span>}
+              </div>
+              <h3 class="subheading mt-6">{p.data.title}</h3>
+              <p class="meta mt-3">{p.data.summary}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="page section" aria-label="Frequently asked questions">
+    <SectionHeader number="02" {...page.section('faq')} />
+    <div class="mt-12 grid-page md:mt-16">
+      <div class="col-span-full border-t border-ink lg:col-span-8 lg:col-start-5">
+        {
+          faq.map((q) => (
+            <details class="faq group border-b border-rule">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5">
+                <span class="subheading">{q.data.question}</span>
+                <span class="faq__icon" aria-hidden="true" />
+              </summary>
+              <p class="meta max-w-[60ch] pb-6">{q.data.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq__icon {
+    position: relative;
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .faq__icon::before,
+  .faq__icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--ink);
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+  .faq__icon::after {
+    transform: rotate(90deg);
+  }
+  .faq[open] .faq__icon::after {
+    transform: rotate(0deg);
+  }
+  .faq summary:hover .subheading {
+    color: var(--accent-text);
+  }
+  .faq[open] p {
+    animation: faq-in var(--dur-3) var(--ease-out);
+  }
+  @keyframes faq-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
+</style>

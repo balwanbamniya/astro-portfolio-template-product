@@ -1,0 +1,69 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+const items = Astro.props.headings.filter((h) => h.depth === 2 && h.slug !== 'footnote-label');
+---
+
+{
+  items.length > 1 && (
+    <nav class="toc" aria-label="Chapters" data-toc>
+      <p class="kicker mb-4">Chapters</p>
+      <ol>
+        {items.map((h, i) => (
+          <li>
+            <a href={`#${h.slug}`}>
+              <span class="folio">§ {String(i + 1).padStart(2, '0')}</span>
+              <span>{h.text}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <a href="#top" class="folio link-draw mt-6 inline-block">↑ Back to top</a>
+    </nav>
+  )
+}
+
+<style>
+  .toc {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-6));
+    font-size: var(--step--1);
+  }
+  .toc ol {
+    border-left: var(--hairline) solid var(--rule);
+  }
+  .toc a {
+    position: relative;
+    display: flex;
+    gap: var(--space-3);
+    padding: 0.45rem 0 0.45rem var(--space-4);
+    color: var(--ink-muted);
+    transition: color var(--dur-1);
+    line-height: 1.35;
+  }
+  .toc a::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+  .toc a:hover,
+  .toc a[aria-current='true'] {
+    color: var(--ink);
+  }
+  .toc a[aria-current='true']::before {
+    transform: scaleY(1);
+  }
+  .toc .folio {
+    flex: none;
+    padding-top: 0.15em;
+  }
+</style>

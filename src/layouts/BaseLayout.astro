@@ -1,0 +1,52 @@
+---
+import '../styles/global.css';
+import { config } from '../site.config';
+import Seo, { type SeoProps } from '../components/layout/Seo.astro';
+import JsonLd from '../components/layout/JsonLd.astro';
+import ThemeHead from '../components/layout/ThemeHead.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import Analytics from '../components/layout/Analytics.astro';
+import PresetSwitcher from '../components/layout/PresetSwitcher.astro';
+import { ogImageFor } from '../lib/utils';
+
+interface Props extends SeoProps {
+  /** Show the big "Have a project in mind?" band in the footer. */
+  footerCta?: boolean;
+  /** Extra schema.org node for this page. */
+  schema?: Record<string, unknown>;
+}
+
+const { footerCta = true, schema, ...seo } = Astro.props;
+const image = seo.image ?? (seo.noindex ? '/og/index.png' : ogImageFor(Astro.url.pathname));
+---
+
+<!doctype html>
+<html lang={config.site.locale} data-preset={config.theme.preset} data-theme="light" id="top">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeHead />
+    <Seo {...seo} image={image} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    {config.features.journal && <link rel="alternate" type="application/rss+xml" title={`${config.identity.name} — Journal`} href="/rss.xml" />}
+    <meta name="generator" content={Astro.generator} />
+    <JsonLd page={schema} />
+    <slot name="head" />
+    <Analytics />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer cta={footerCta} />
+    {config.theme.demoSwitcher && <PresetSwitcher />}
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>

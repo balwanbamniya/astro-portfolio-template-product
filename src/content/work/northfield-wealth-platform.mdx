@@ -1,0 +1,102 @@
+---
+title: Rebuilding trust in a wealth platform
+summary: A strategy sprint and design-system programme that turned a sprawling investment dashboard into a calm, legible product clients actually open.
+client: Northfield Capital
+industry: Financial services
+disciplines: [Product strategy, Design systems]
+role: Lead consultant — strategy & design
+year: 2026
+duration: 14 weeks
+team: 1 consultant, 6 in-house designers & engineers
+services: [Discovery, Information architecture, Design system, UI design]
+metrics:
+  - { value: '41%', label: 'More weekly active clients', note: '90 days after launch' }
+  - { value: '−58%', label: 'Support tickets about balances' }
+  - { value: '3.2×', label: 'Faster feature delivery', note: 'Median cycle time' }
+  - { value: '4.7', label: 'App-store rating', note: 'Up from 3.1' }
+cover: { pattern: bars, tone: ink, seed: 4 }
+coverAlt: Abstract bar chart rising to a single highlighted bar.
+featured: true
+order: 1
+confidential: true
+---
+
+import before from '../../assets/samples/dashboard-before.svg';
+import after from '../../assets/samples/dashboard-after.svg';
+
+Northfield's clients trusted the firm with their savings, but they didn't trust the app. Balances were buried under twelve competing widgets, terminology changed from screen to screen, and every new feature arrived with its own visual dialect. Engagement was falling, and the support team spent a third of its week explaining numbers that the interface should have explained itself.
+
+## The brief
+
+Leadership asked for "a redesign". After two weeks of interviews it was clear the real problem was upstream: nobody had agreed what the product was *for*. Before drawing anything, we needed a shared answer.
+
+<Columns>
+<div>
+
+#### What we heard
+
+Clients wanted three things: to know what they had, whether it was on track, and what — if anything — to do next.
+
+</div>
+<div>
+
+#### What we had
+
+Forty-one dashboard modules, five button styles, two definitions of "balance" and no owner for the overall experience.
+
+</div>
+</Columns>
+
+<Callout kind="decision" title="One question per screen">
+We rewrote the product around three questions — *What do I have? Am I on track? What should I do?* — and gave each its own screen. Anything that didn't answer one of them was moved, merged or removed.
+</Callout>
+
+## Before & after
+
+The overview went from a wall of equal-weight charts to a single, ranked story: the number that matters, its trend, then the detail.
+
+<BeforeAfter title="Portfolio overview" before={{ src: before, alt: 'Original dashboard with twelve competing chart widgets', label: '2025' }} after={{ src: after, alt: 'Redesigned overview with one headline balance, one trend line and an allocation list', label: '2026' }} caption="Drag to compare. The redesign removes 70% of on-screen elements while surfacing more of what clients asked for." />
+
+## Choosing the approach
+
+We weighed three routes with the leadership team. Extending the existing front end won: it kept the data layer the engineers trusted and let us ship in slices.
+
+<Comparison title="Options considered" columns={['Rebuild', 'Extend', 'Buy']} highlight={2} rows={[
+  { label: 'Time to first release', values: ['9 months', '6 weeks', '3 months'] },
+  { label: 'Keeps existing data layer', values: [false, true, false] },
+  { label: 'Ships in slices', values: [false, true, true] },
+  { label: 'Owns the experience', values: [true, true, false] },
+  { label: 'Estimated cost', values: ['£££', '£', '££'] },
+]} caption="Decision matrix presented at the week-three steering review." />
+
+## A system, not a skin
+
+The design system was the real deliverable. Tokens for colour, type, spacing and motion; 34 components; and — most importantly — a contribution model so the in-house team could extend it without me.
+
+<Timeline title="Engagement plan" total={14} units="Week" phases={[
+  { label: 'Discovery', start: 1, end: 3, detail: 'Interviews, analytics, audit' },
+  { label: 'Strategy', start: 3, end: 4, detail: 'Three questions, roadmap', accent: true },
+  { label: 'Foundations', start: 5, end: 8, detail: 'Tokens, type, grid' },
+  { label: 'Components', start: 6, end: 12, detail: '34 components, docs' },
+  { label: 'Rollout', start: 9, end: 14, detail: 'Overview, holdings, transfers' },
+]} milestones={[{ at: 9, label: 'Beta' }, { at: 14, label: 'Launch' }]} />
+
+<LineChart title="Weekly active clients" labels={['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12']} series={[{ name: 'Active clients (k)', values: [18, 18.4, 17.9, 18.2, 18.6, 19.1, 21.4, 23.0, 24.2, 24.9, 25.1, 25.4] }]} annotate={{ at: 6, text: 'New overview ships' }} caption="Illustrative data. Weekly active clients, in thousands." source="Product analytics" />
+
+## Outcomes
+
+<KeyFigure value="41%" label="More clients checking in every week" note="Measured 90 days after launch against the same period a year earlier." source="Product analytics (illustrative)" />
+
+<PullQuote cite="Priya Raman" role="Chief Product Officer, Northfield Capital">
+Our product finally looks like the company we're trying to be.
+</PullQuote>
+
+<Callout kind="lesson" title="Start the governance conversation on day one">
+We left the contribution model until week ten. Teams had already begun forking components; earlier agreement on ownership would have saved two sprints of clean-up.
+</Callout>
+
+<Sources items={[
+  { label: 'Client interviews, n=18', note: 'Weeks 1–2' },
+  { label: 'Support ticket analysis', note: '6 months of tickets, categorised' },
+  { label: 'WCAG 2.2', url: 'https://www.w3.org/TR/WCAG22/' },
+]} />

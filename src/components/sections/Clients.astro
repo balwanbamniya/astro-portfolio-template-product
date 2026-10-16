@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHeader from '../ui/SectionHeader.astro';
+import { config } from '../../site.config';
+
+interface Props {
+  number?: number;
+  compact?: boolean;
+}
+const { number, compact = false } = Astro.props;
+const clients = await getCollection('clients');
+---
+
+<section id="clients" class:list={['page', compact ? 'section-tight' : 'section']} aria-label="Clients">
+  {!compact && <SectionHeader number={number} {...config.home.headings.clients} />}
+  <ul class:list={['grid grid-cols-2 border-t border-ink lg:grid-cols-5', !compact && 'mt-12 md:mt-16']}>
+    {
+      clients.map((c, i) => (
+        <li class="client-cell" data-reveal="fade" style={`--i:${i % 5}`}>
+          <span class="font-display text-step-2 leading-tight tracking-tight">{c.data.name}</span>
+          <span class="folio">{c.data.sector}</span>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .client-cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-6);
+    min-height: 9rem;
+    padding: var(--space-5) var(--space-4) var(--space-4);
+    border-bottom: var(--hairline) solid var(--rule);
+    border-right: var(--hairline) solid var(--rule);
+    font-weight: var(--display-weight);
+    transition: background var(--dur-2);
+  }
+  .client-cell:hover {
+    background: var(--paper-2);
+  }
+  .client-cell:nth-child(2n) {
+    border-right: 0;
+  }
+  @media (min-width: 64rem) {
+    .client-cell:nth-child(2n) {
+      border-right: var(--hairline) solid var(--rule);
+    }
+    .client-cell:nth-child(5n) {
+      border-right: 0;
+    }
+  }
+</style>

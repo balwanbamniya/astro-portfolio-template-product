@@ -1,0 +1,31 @@
+---
+/**
+ * Internal wrapper shared by every MDX visual: numbering, width, title,
+ * caption and source line. You won't usually use it directly.
+ */
+interface Props {
+  title?: string;
+  caption?: string;
+  source?: string;
+  /** content = text column · wide = breakout · bleed = edge to edge */
+  size?: 'content' | 'wide' | 'bleed';
+  class?: string;
+  label?: string;
+}
+const { title, caption, source, size = 'content', class: className, label } = Astro.props;
+---
+
+<figure class:list={['fig', size === 'wide' && 'breakout', size === 'bleed' && 'bleed', className]} aria-label={label ?? title}>
+  {title && <p class="fig-title" aria-hidden="true">{title}</p>}
+  <div class="fig-body">
+    <slot />
+  </div>
+  {
+    (caption || source) && (
+      <figcaption class:list={[size === 'bleed' && 'page']}>
+        {caption && <span class="fig-caption">{caption}</span>}
+        {source && <span class="fig-source block">Source: {source}</span>}
+      </figcaption>
+    )
+  }
+</figure>

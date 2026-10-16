@@ -1,0 +1,49 @@
+# Services shown on /services and summarised on the home page.
+# `id` must be unique. `order` controls position (lowest first).
+- id: strategy
+  order: 1
+  title: Product Strategy Sprint
+  summary: A focused engagement to align leadership on the problem worth solving, the people it's for and what success looks like — before a single screen is designed.
+  duration: 2–3 weeks
+  from: From $8,000
+  deliverables:
+    - Stakeholder & customer interviews
+    - Opportunity map and prioritised bets
+    - Success metrics and measurement plan
+    - Executive narrative deck
+
+- id: systems
+  order: 2
+  title: Design System Foundations
+  summary: A durable visual and component language your team can ship with — documented, accessible and built to grow with the product rather than slow it down.
+  duration: 6–10 weeks
+  from: From $24,000
+  deliverables:
+    - Audit of existing UI and patterns
+    - Tokens for colour, type, spacing and motion
+    - Core component library & usage guidelines
+    - Governance model and contribution playbook
+
+- id: identity
+  order: 3
+  title: Brand Identity & Voice
+  summary: Positioning, identity and verbal voice for organisations entering a new market, raising a round or growing past the founder's original sketch.
+  duration: 5–8 weeks
+  from: From $18,000
+  deliverables:
+    - Positioning & messaging framework
+    - Logotype, palette and typographic system
+    - Brand guidelines and templates
+    - Launch assets
+
+- id: retainer
+  order: 4
+  title: Fractional Design Lead
+  summary: Senior design leadership on a part-time basis — coaching your team, running critique, and owning the quality bar while you hire or scale.
+  duration: Monthly, 3-month minimum
+  from: From $6,500 / mo
+  deliverables:
+    - Two days a week embedded with your team
+    - Weekly critique and planning sessions
+    - Hiring support and career frameworks
+    - Quarterly design health report

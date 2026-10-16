@@ -1,0 +1,107 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import Toc from '../components/ui/Toc.astro';
+import ReadingProgress from '../components/ui/ReadingProgress.astro';
+import { config } from '../site.config';
+import { absoluteUrl, formatDate } from '../lib/utils';
+import { readingTime, type JournalEntry } from '../lib/content';
+
+interface Props {
+  entry: JournalEntry;
+  headings: MarkdownHeading[];
+  prev?: JournalEntry;
+  next?: JournalEntry;
+}
+const { entry, headings, prev, next } = Astro.props;
+const d = entry.data;
+
+const schema = {
+  '@type': 'BlogPosting',
+  headline: d.title,
+  description: d.description,
+  datePublished: d.publishedAt.toISOString(),
+  dateModified: (d.updatedAt ?? d.publishedAt).toISOString(),
+  url: absoluteUrl(`/journal/${entry.id}`),
+  author: { '@id': `${config.site.url}/#person` },
+  keywords: d.tags.join(', '),
+};
+---
+
+<BaseLayout title={d.title} description={d.description} type="article" publishedAt={d.publishedAt} updatedAt={d.updatedAt} schema={schema}>
+  <ReadingProgress />
+  <article data-article>
+    <header class="page">
+      <div class="flex items-center justify-between gap-4 border-b border-rule py-3" data-reveal="fade">
+        <a href="/journal" class="folio link-draw group"><span class="arrow inline-block rotate-180">→</span> Journal</a>
+        <p class="folio">{readingTime(entry.body)}</p>
+      </div>
+      <div class="mx-auto max-w-[56rem] pt-12 pb-10 text-center md:pt-20 md:pb-16">
+        <p class="kicker mb-6" data-reveal="fade">
+          <time datetime={d.publishedAt.toISOString()}>{formatDate(d.publishedAt)}</time>
+          {d.tags.length > 0 && <span> · {d.tags.join(' · ')}</span>}
+        </p>
+        <h1 class="title" data-reveal="rise">{d.title}</h1>
+        <p class="lede mx-auto mt-8" data-reveal style="--i:1">{d.description}</p>
+        <svg viewBox="0 0 120 12" class="mx-auto mt-10 w-28 text-accent" aria-hidden="true" data-draw>
+          <path pathLength="1" d="M0 6h50M70 6h50" fill="none" stroke="currentColor" stroke-width="1" />
+          <circle cx="60" cy="6" r="3" fill="currentColor" data-pop></circle>
+        </svg>
+      </div>
+    </header>
+
+    <div class="page article-grid pb-(--section-tight)">
+      <div class="article-rail hidden xl:block">
+        <Toc headings={headings} />
+      </div>
+      <div class="prose-folio min-w-0">
+        <slot />
+        {d.updatedAt && <p class="folio !mt-12">Updated {formatDate(d.updatedAt)}</p>}
+      </div>
+    </div>
+  </article>
+
+  {
+    (prev || next) && (
+      <nav class="page pb-(--section)" aria-label="More from the journal">
+        <div class="grid border-t border-ink md:grid-cols-2">
+          {prev ? (
+            <a href={`/journal/${prev.id}`} class="group border-b border-rule py-6 md:border-r md:pr-6">
+              <p class="folio">← Older</p>
+              <p class="subheading mt-2 group-hover:text-accent-text">{prev.data.title}</p>
+            </a>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <a href={`/journal/${next.id}`} class="group border-b border-rule py-6 md:pl-6 md:text-right">
+              <p class="folio">Newer →</p>
+              <p class="subheading mt-2 group-hover:text-accent-text">{next.data.title}</p>
+            </a>
+          )}
+        </div>
+      </nav>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .article-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .article-grid > .prose-folio {
+    width: 100%;
+    max-width: 42rem;
+    margin-inline: auto;
+  }
+  @media (min-width: 80rem) {
+    .article-grid {
+      grid-template-columns: 1fr minmax(0, 42rem) 1fr;
+      column-gap: var(--gutter);
+    }
+    .article-rail {
+      max-width: 15rem;
+    }
+  }
+</style>

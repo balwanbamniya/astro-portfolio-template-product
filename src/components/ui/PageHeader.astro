@@ -1,0 +1,41 @@
+---
+/**
+ * Inner-page opener styled like a report's section title page:
+ * running head, kicker, large title, lede and an optional aside.
+ */
+import { config } from '../../site.config';
+import { inlineEm } from '../../lib/utils';
+
+interface Props {
+  kicker: string;
+  title: string;
+  lede?: string;
+  /** Printed in the running head, e.g. "Section 02". */
+  folio?: string;
+}
+const { kicker, title, lede, folio } = Astro.props;
+---
+
+<header class="page">
+  <div class="flex items-center justify-between gap-4 border-b border-rule py-3" data-reveal="fade">
+    <p class="folio">{config.identity.name} — {config.site.edition.volume}</p>
+    {folio && <p class="folio">{folio}</p>}
+  </div>
+  <div class="grid-page gap-y-8 pt-12 pb-14 md:pt-20 md:pb-20">
+    <div class="col-span-full lg:col-span-9">
+      <p class="kicker mb-6 flex items-center gap-3" data-reveal="fade">
+        <span class="inline-block h-px w-10 bg-accent"></span>{kicker}
+      </p>
+      <h1 class="title em-accent" data-reveal="rise" set:html={inlineEm(title)} />
+    </div>
+    {
+      (lede || Astro.slots.has('aside')) && (
+        <div class="col-span-full flex flex-col justify-end gap-6 md:col-span-6 lg:col-span-3" data-reveal style="--i:2">
+          {lede && <p class="lede">{lede}</p>}
+          <slot name="aside" />
+        </div>
+      )
+    }
+  </div>
+  <slot />
+</header>

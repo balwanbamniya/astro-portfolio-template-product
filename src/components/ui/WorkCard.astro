@@ -1,0 +1,49 @@
+---
+import type { WorkEntry } from '../../lib/content';
+import ProjectCover from './ProjectCover.astro';
+
+interface Props {
+  entry: WorkEntry;
+  index: number;
+  size?: 'lg' | 'md';
+  headingLevel?: 'h2' | 'h3';
+  eager?: boolean;
+}
+const { entry, index, size = 'md', headingLevel: H = 'h3', eager = false } = Astro.props;
+const { title, summary, client, industry, year, cover, coverAlt, metrics } = entry.data;
+const no = `No. ${String(index + 1).padStart(2, '0')}`;
+const lead = metrics[0];
+---
+
+<article class:list={['work-card group', `work-card--${size}`]} data-reveal style={`--i:${index % 3}`}>
+  <a href={`/work/${entry.id}`} class="block focus-visible:outline-offset-8">
+    <ProjectCover
+      cover={cover}
+      alt={coverAlt}
+      number={no}
+      label={size === 'lg' ? client : undefined}
+      aspect={size === 'lg' ? '16/10' : '4/3'}
+      sizes={size === 'lg' ? '(min-width: 64rem) 66vw, 100vw' : '(min-width: 48rem) 50vw, 100vw'}
+      eager={eager}
+    />
+    <div class="mt-5 flex items-baseline justify-between gap-4 border-t border-rule pt-3">
+      <p class="kicker">{client}</p>
+      <p class="folio shrink-0">{industry} · {year}</p>
+    </div>
+    <H class:list={[size === 'lg' ? 'heading' : 'subheading', 'mt-3 transition-colors duration-300 group-hover:text-accent-text']}>
+      {title}
+      <span class="arrow arrow-ne ml-1 inline-block text-[0.7em] text-ink-muted" aria-hidden="true">↗</span>
+    </H>
+    <div class="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <p class="meta max-w-[52ch]">{summary}</p>
+      {
+        lead && size === 'lg' && (
+          <p class="shrink-0 sm:text-right">
+            <span class="numeral block text-step-4 leading-none text-accent">{lead.value}</span>
+            <span class="folio">{lead.label}</span>
+          </p>
+        )
+      }
+    </div>
+  </a>
+</article>

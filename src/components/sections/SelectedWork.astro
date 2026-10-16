@@ -1,0 +1,33 @@
+---
+import type { WorkEntry } from '../../lib/content';
+import SectionHeader from '../ui/SectionHeader.astro';
+import WorkCard from '../ui/WorkCard.astro';
+import { config } from '../../site.config';
+
+interface Props {
+  entries: WorkEntry[];
+  number: number;
+}
+const { entries, number } = Astro.props;
+const [lead, ...rest] = entries;
+---
+
+<section id="work" class="page section" aria-label="Selected work">
+  <SectionHeader number={number} {...config.home.headings.work} action={{ label: 'All work', href: '/work' }} />
+  <div class="mt-12 grid-page gap-y-16 md:mt-16">
+    {
+      lead && (
+        <div class="col-span-full">
+          <WorkCard entry={lead} index={0} size="lg" />
+        </div>
+      )
+    }
+    {
+      rest.map((entry, i) => (
+        <div class:list={['col-span-full md:col-span-4 lg:col-span-6', i % 2 === 1 && 'md:mt-24']}>
+          <WorkCard entry={entry} index={i + 1} />
+        </div>
+      ))
+    }
+  </div>
+</section>

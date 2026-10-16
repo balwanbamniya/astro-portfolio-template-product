@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import ContactForm from '../components/ui/ContactForm.astro';
+import CopyEmail from '../components/ui/CopyEmail.astro';
+import Availability from '../components/ui/Availability.astro';
+import { config } from '../site.config';
+import { getPage } from '../lib/content';
+
+const page = await getPage('contact');
+const form = page.section('form');
+const direct = page.section('direct');
+---
+
+<BaseLayout title={page.title} description={page.description} footerCta={false}>
+  <PageHeader kicker={page.kicker} title={page.heading} lede={page.lede} folio="Enquiries">
+    <Availability slot="aside" />
+  </PageHeader>
+
+  <section class="page pb-(--section)" aria-label="Get in touch">
+    <div class="grid-page gap-y-16">
+      {
+        config.contact.form.enabled && (
+          <div class="col-span-full lg:col-span-7">
+            <div class="flex items-baseline justify-between border-t border-ink pt-3">
+              <p class="kicker">{form.kicker}</p>
+              <p class="folio">Fields marked * are required</p>
+            </div>
+            <h2 class="heading mt-6">{form.title}</h2>
+            <div class="mt-4" data-reveal>
+              <ContactForm />
+            </div>
+          </div>
+        )
+      }
+
+      <aside class:list={['col-span-full flex flex-col gap-10', config.contact.form.enabled ? 'lg:col-span-4 lg:col-start-9' : 'lg:col-span-8']}>
+        <div class="border-t border-ink pt-3">
+          <p class="kicker">{direct.kicker}</p>
+          <h2 class="subheading mt-6 mb-4">{direct.title}</h2>
+          <CopyEmail />
+        </div>
+        {
+          config.contact.bookingUrl && (
+            <div class="border-t border-rule pt-3">
+              <p class="kicker">Intro call</p>
+              <p class="meta mt-4">A free 30-minute call to talk through your goals and whether we're a good fit.</p>
+              <a href={config.contact.bookingUrl} target="_blank" rel="noopener" class="btn btn-secondary group mt-5">
+                Book a time <span class="arrow arrow-ne">↗</span>
+              </a>
+            </div>
+          )
+        }
+        <div class="border-t border-rule pt-3">
+          <p class="kicker">Elsewhere</p>
+          <ul class="mt-4 grid grid-cols-2 gap-2 text-step--1">
+            {
+              config.socials.map((s) => (
+                <li>
+                  <a href={s.url} target="_blank" rel="me noopener" class="link-draw group">
+                    {s.label} <span class="arrow arrow-ne text-ink-muted">↗</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="border-t border-rule pt-3">
+          <p class="kicker">Studio</p>
+          <p class="meta mt-4">
+            {config.identity.location}
+            <br />
+            Local time <time data-clock data-tz={config.identity.timezone} class="text-ink">--:--</time>
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

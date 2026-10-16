@@ -1,0 +1,32 @@
+---
+/**
+ * A full-bleed "part" divider between groups of chapters.
+ * <Chapter part="II" title="Building the system" kicker="Weeks 4–9" />
+ */
+interface Props {
+  part: string;
+  title: string;
+  kicker?: string;
+}
+const { part, title, kicker } = Astro.props;
+---
+
+<section class="chapter bleed surface-ink" aria-label={`Part ${part}: ${title}`}>
+  <div class="page grid-page items-end gap-y-6 py-(--section-tight)">
+    <p class="chapter__part numeral col-span-2 md:col-span-3" data-reveal="rise">{part}</p>
+    <div class="col-span-full md:col-span-5 lg:col-span-7">
+      {kicker && <p class="kicker mb-4">{kicker}</p>}
+      <p class="heading" data-reveal>{title}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .chapter__part {
+    font-size: clamp(5rem, 3rem + 10vw, 12rem);
+    line-height: 0.8;
+    font-style: italic;
+    font-weight: var(--display-italic-weight);
+    color: var(--accent);
+  }
+</style>

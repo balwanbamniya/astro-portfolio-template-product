@@ -1,0 +1,57 @@
+---
+import { config } from '../../site.config';
+import { initials } from '../../lib/utils';
+
+interface Props {
+  size?: 'sm' | 'lg';
+  class?: string;
+}
+const { size = 'sm', class: className } = Astro.props;
+const letters = initials(config.identity.name);
+---
+
+<span class:list={['monogram', `monogram--${size}`, className]} aria-hidden="true">
+  <svg viewBox="0 0 48 48" class="monogram__ring">
+    <circle cx="24" cy="24" r="23" fill="none" stroke="currentColor" stroke-width="1" />
+    <circle cx="24" cy="24" r="19.5" fill="none" stroke="currentColor" stroke-width="0.5" stroke-dasharray="1 2.2" />
+  </svg>
+  <span class="monogram__letters">{letters}</span>
+</span>
+
+<style>
+  .monogram {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    color: var(--ink);
+  }
+  .monogram--sm {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 0.95rem;
+  }
+  .monogram--lg {
+    width: 7rem;
+    height: 7rem;
+    font-size: 2.6rem;
+  }
+  .monogram__ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: transform var(--dur-4) var(--ease-out);
+  }
+  :global(a:hover) > .monogram .monogram__ring,
+  :global(a:hover) .monogram .monogram__ring {
+    transform: rotate(120deg);
+  }
+  .monogram__letters {
+    font-family: var(--f-display);
+    font-weight: var(--display-weight);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    font-style: italic;
+  }
+</style>

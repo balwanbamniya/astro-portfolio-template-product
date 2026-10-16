@@ -1,0 +1,90 @@
+---
+title: Onboarding clinics in six days, not twenty-one
+summary: A service-design engagement that rebuilt how a healthcare network brings new clinics onto its platform — across paperwork, people and product.
+client: Halcyon Health
+industry: Healthcare
+disciplines: [Service design, Research]
+role: Service design lead
+year: 2025
+duration: 10 weeks
+team: 2 consultants, operations & product leads
+services: [Service blueprint, Research, Prototyping, Operations design]
+metrics:
+  - { value: '6 days', label: 'Median onboarding time', note: 'Down from 21' }
+  - { value: '92%', label: 'Clinics live without a call' }
+  - { value: '−70%', label: 'Manual data entry' }
+cover: { pattern: rings, tone: accent, seed: 2 }
+coverAlt: Clusters of concentric rings on a signal-colour plate.
+featured: true
+order: 2
+confidential: true
+---
+
+import onboarding from '../../assets/samples/onboarding-mobile.svg';
+
+Halcyon grows by partnering with independent clinics. Each new clinic took three weeks of emails, PDFs and phone calls before it could see a single patient on the platform — and one in five gave up along the way.
+
+## Mapping the real journey
+
+We shadowed six onboarding cases end to end, from signed contract to first appointment. The official process had five steps. The real one had nineteen, eleven of which were waiting.
+
+<FlowSteps title="The redesigned journey" highlight={3} steps={[
+  { label: 'Sign', detail: 'E-signature, same day' },
+  { label: 'Verify', detail: 'Licence checks run automatically' },
+  { label: 'Set up', detail: 'Guided, self-serve, 25 minutes' },
+  { label: 'Train', detail: 'Short videos, in context' },
+  { label: 'Go live', detail: 'First booking within a week' },
+]} caption="Five steps, one owner per step, and nothing that waits on email." />
+
+<Callout kind="decision" title="Make the clinic the user, not the case">
+Onboarding had been designed around the operations team's checklist. We redesigned it around the clinic manager's week — what they could do on a Tuesday afternoon between patients.
+</Callout>
+
+## A setup flow that explains itself
+
+The heart of the new service is a guided setup that a clinic manager can finish on their phone. Each step asks for one thing and says why it's needed.
+
+<Figure src={onboarding} alt="Mobile setup screen asking for clinic details, step two of four" frame="phone" size="content" caption="Step two of the guided setup. Plain language, one task per screen and a visible end point." />
+
+<BarChart title="Median days to go live" unit="days" data={[
+  { label: 'Before', value: 21 },
+  { label: 'Pilot', value: 11 },
+  { label: 'Rollout', value: 8 },
+  { label: 'Today', value: 6 },
+]} caption="Illustrative data. Median calendar days from signed contract to first booking." />
+
+## What changed behind the scenes
+
+<Columns cols={3}>
+<div>
+
+#### Ownership
+
+Every step now has a named team and a service-level target, reviewed weekly.
+
+</div>
+<div>
+
+#### Automation
+
+Licence and insurance checks run against public registers instead of a shared inbox.
+
+</div>
+<div>
+
+#### Feedback
+
+Clinics rate each step; anything under four stars creates a ticket automatically.
+
+</div>
+</Columns>
+
+<Callout kind="tradeoff" title="Self-serve isn't for everyone">
+A small group of larger clinics still prefers a guided call. We kept a white-glove path rather than forcing everyone through the app — it costs more, but it protects the relationships that matter most.
+</Callout>
+
+<MetricGrid title="Six months after rollout" metrics={[
+  { value: '6 days', label: 'Median onboarding time' },
+  { value: '92%', label: 'Live without a call' },
+  { value: '4.6/5', label: 'Clinic satisfaction' },
+]} source="Operations dashboard (illustrative)" />

@@ -1,0 +1,62 @@
+---
+title: One operations platform for twelve teams
+summary: Replacing a patchwork of spreadsheets with a shared platform for a public-sector agency — designed with the people who run it every day.
+client: Atlas Public Labs
+industry: Public sector
+disciplines: [Product strategy, Service design]
+role: Product & design lead
+year: 2024
+duration: 6 months
+team: 3 consultants, agency product team
+services: [Discovery, Systems mapping, Prototyping, Roadmap]
+metrics:
+  - { value: '12', label: 'Teams on one platform' }
+  - { value: '−9 hrs', label: 'Admin time per person / week' }
+  - { value: '99.9%', label: 'Uptime since launch' }
+cover: { pattern: contours, tone: ink, seed: 8 }
+coverAlt: Topographic contour lines with one highlighted line.
+order: 4
+confidential: true
+---
+
+Twelve operational teams, each with its own spreadsheets, macros and unwritten rules. Every monthly report took a week of copying and checking, and nobody could answer a simple question about the whole agency without asking all twelve.
+
+## Seeing the system
+
+We mapped how information actually moved between teams — who created it, who changed it, and who relied on it. The map became the shared language for every decision that followed.
+
+<SystemDiagram title="Target architecture" tiers={[
+  { label: 'People', nodes: [{ name: 'Field teams', detail: 'Mobile, offline-first' }, { name: 'Case officers', detail: 'Desktop' }, { name: 'Leadership', detail: 'Reports' }], edge: 'Single sign-on' },
+  { label: 'Platform', nodes: [{ name: 'Case workspace', detail: 'Shared records', accent: true }, { name: 'Scheduling' }, { name: 'Reporting', detail: 'Live, not monthly' }], edge: 'Events + audit log' },
+  { label: 'Data', nodes: [{ name: 'Record store', detail: 'Source of truth' }, { name: 'Document archive' }, { name: 'Open data feed' }] },
+]} caption="Three tiers, one source of truth. Every change is logged and attributable." />
+
+<Callout kind="decision" title="Migrate teams, not data">
+Instead of a big-bang data migration, we moved one team at a time and let their spreadsheets retire naturally. Each team became an advocate for the next.
+</Callout>
+
+## Rollout
+
+<Timeline title="Team-by-team rollout" total={24} units="Week" phases={[
+  { label: 'Discovery & mapping', start: 1, end: 5 },
+  { label: 'Prototype with 2 teams', start: 5, end: 10, accent: true },
+  { label: 'Teams 3–6', start: 10, end: 15 },
+  { label: 'Teams 7–12', start: 14, end: 21 },
+  { label: 'Spreadsheets retired', start: 21, end: 24 },
+]} milestones={[{ at: 10, label: 'Pilot live' }]} />
+
+<LineChart title="Admin hours per person, per week" labels={['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug']} series={[
+  { name: 'Teams on platform', values: [14, 13, 11, 9, 7, 6, 5.5, 5] },
+  { name: 'Teams not yet migrated', values: [14, 14.2, 13.8, 14.1, 14, 13.9, 14.2, 14] },
+]} caption="Illustrative data from the agency's time-tracking survey." />
+
+<MetricGrid metrics={[
+  { value: '12', label: 'Teams on one platform' },
+  { value: '−9 hrs', label: 'Admin per person / week' },
+  { value: '1 day', label: 'Monthly reporting', note: 'Down from 5' },
+  { value: '99.9%', label: 'Uptime since launch' },
+]} />
+
+<Callout kind="lesson" title="Design the training as carefully as the tool">
+The first two teams learned from a manual nobody read. From team three we switched to fifteen-minute, task-based sessions run by colleagues — adoption doubled.
+</Callout>

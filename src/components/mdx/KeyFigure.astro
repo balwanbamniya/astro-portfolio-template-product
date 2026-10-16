@@ -1,0 +1,63 @@
+---
+/**
+ * A single, very large statistic with context — annual-report style.
+ * <KeyFigure value="£2.4m" label="Annual cost avoided" note="…" source="Finance team, FY25" />
+ */
+interface Props {
+  value: string;
+  label: string;
+  note?: string;
+  source?: string;
+}
+const { value, label, note, source } = Astro.props;
+---
+
+<figure class="key-figure breakout" data-reveal>
+  <p class="numeral key-figure__value" data-count={value}>{value}</p>
+  <figcaption class="key-figure__text">
+    <span class="key-figure__label">{label}</span>
+    {note && <span class="key-figure__note">{note}</span>}
+    {source && <span class="fig-source">Source: {source}</span>}
+  </figcaption>
+</figure>
+
+<style>
+  .key-figure {
+    display: grid;
+    gap: var(--space-5);
+    padding-block: var(--space-6);
+    border-top: var(--rule-heavy) solid var(--ink);
+    border-bottom: var(--hairline) solid var(--rule);
+  }
+  @media (min-width: 48rem) {
+    .key-figure {
+      grid-template-columns: auto 1fr;
+      align-items: end;
+      gap: var(--space-7);
+    }
+  }
+  .key-figure__value {
+    font-size: clamp(4.5rem, 2rem + 11vw, 11rem);
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    font-weight: 300;
+    color: var(--accent);
+  }
+  .key-figure__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-width: 34ch;
+  }
+  .key-figure__label {
+    font-family: var(--f-display);
+    font-size: var(--step-3);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: 1.1;
+  }
+  .key-figure__note {
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+  }
+</style>

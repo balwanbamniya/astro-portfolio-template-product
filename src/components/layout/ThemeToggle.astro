@@ -1,0 +1,92 @@
+---
+/** Light/dark switch. The animated glyph morphs between sun and moon. */
+---
+
+<button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode">
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <mask id="tt-mask">
+      <rect width="24" height="24" fill="#fff"></rect>
+      <circle class="tt-cut" cx="24" cy="4" r="7" fill="#000"></circle>
+    </mask>
+    <circle class="tt-core" cx="12" cy="12" r="4.5" mask="url(#tt-mask)" fill="currentColor" stroke="none"></circle>
+    <g class="tt-rays">
+      <path d="M12 2.5v2M12 19.5v2M21.5 12h-2M4.5 12h-2M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4M18.7 18.7l-1.4-1.4M6.7 6.7 5.3 5.3"></path>
+    </g>
+  </svg>
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    color: var(--ink);
+    border: var(--hairline) solid var(--rule);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-2),
+      transform var(--dur-2) var(--ease-out);
+  }
+  .theme-toggle:hover {
+    border-color: var(--ink);
+  }
+  .theme-toggle:active {
+    transform: scale(0.94);
+  }
+  .tt-core,
+  .tt-cut,
+  .tt-rays {
+    transition: all var(--dur-3) var(--ease-out);
+    transform-origin: center;
+    transform-box: view-box;
+  }
+  :global([data-theme='dark']) .tt-core {
+    r: 7;
+  }
+  :global([data-theme='dark']) .tt-cut {
+    cx: 16.5;
+    cy: 7.5;
+  }
+  :global([data-theme='dark']) .tt-rays {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.6);
+  }
+</style>
+
+<script>
+  const KEY = 'folio-theme';
+  const root = document.documentElement;
+
+  function setTheme(mode: 'light' | 'dark') {
+    const apply = () => {
+      root.dataset.theme = mode;
+      try {
+        localStorage.setItem(KEY, mode);
+      } catch {}
+    };
+    // Animate the switch with a view transition where supported.
+    if ('startViewTransition' in document && root.classList.contains('motion')) {
+      (document as Document & { startViewTransition: (cb: () => void) => void }).startViewTransition(apply);
+    } else apply();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+    const sync = () => btn.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+    sync();
+    btn.addEventListener('click', () => {
+      setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+      sync();
+    });
+  });
+
+  // Follow the OS when the visitor hasn't chosen explicitly.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(KEY);
+    } catch {}
+    if (!stored) root.dataset.theme = e.matches ? 'dark' : 'light';
+  });
+</script>

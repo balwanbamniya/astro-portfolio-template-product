@@ -1,0 +1,32 @@
+---
+/**
+ * Fonts, preset colour variables and the pre-paint theme boot script.
+ * Must be rendered inside <head>, before any visible content.
+ */
+import { Font } from 'astro:assets';
+import { config } from '../../site.config';
+import { fontFamiliesFor, fontVar, presetCss, presetNames, presets } from '../../theme/presets';
+
+const { preset, defaultMode, demoSwitcher } = config.theme;
+const active = demoSwitcher ? presetNames : [preset];
+const families = fontFamiliesFor(active);
+const primary = presets[preset].fonts;
+const preloadFamilies = new Set([primary.display.family, primary.body.family]);
+const css = active.map(presetCss).join('\n');
+const themeColor = { light: presets[preset].light.paper, dark: presets[preset].dark.paper };
+
+const boot = `(()=>{var d=document.documentElement,m,p;try{m=localStorage.getItem('folio-theme');p=localStorage.getItem('folio-preset')}catch(e){}
+if(${demoSwitcher}&&p&&${JSON.stringify(presetNames)}.indexOf(p)>-1)d.dataset.preset=p;
+if(m!=='light'&&m!=='dark'){m=${JSON.stringify(defaultMode)};if(m==='system')m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+d.dataset.theme=m;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion')})()`;
+---
+
+{
+  families.map((f) => (
+    <Font cssVariable={fontVar(f.family) as any} preload={preloadFamilies.has(f.family) ? [{ weight: f.weights[1] ?? f.weights[0], style: 'normal' }] : false} />
+  ))
+}
+<style is:inline set:html={css}></style>
+<script is:inline set:html={boot}></script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content={themeColor.light} />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content={themeColor.dark} />

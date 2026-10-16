@@ -1,0 +1,62 @@
+---
+/**
+ * <MetricGrid metrics={[{ value: "38%", label: "Faster onboarding", note: "Median, 90 days" }]} source="Product analytics" />
+ */
+import FigureFrame from './FigureFrame.astro';
+
+interface Props {
+  metrics: Array<{ value: string; label: string; note?: string }>;
+  title?: string;
+  caption?: string;
+  source?: string;
+  size?: 'content' | 'wide';
+}
+const { metrics, title, caption, source, size = 'wide' } = Astro.props;
+---
+
+<FigureFrame title={title} caption={caption} source={source} size={size}>
+  <dl class="metric-grid" style={`--n:${Math.min(metrics.length, 4)}`}>
+    {
+      metrics.map((m, i) => (
+        <div class="metric" data-reveal style={`--i:${i}`}>
+          <dd class="numeral metric__value" data-count={m.value}>
+            {m.value}
+          </dd>
+          <dt class="metric__label">{m.label}</dt>
+          {m.note && <dd class="folio">{m.note}</dd>}
+        </div>
+      ))
+    }
+  </dl>
+</FigureFrame>
+
+<style>
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    border-top: var(--hairline) solid var(--rule);
+  }
+  @media (min-width: 64rem) {
+    .metric-grid {
+      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    }
+  }
+  .metric {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-5) var(--space-4) var(--space-5) 0;
+    border-bottom: var(--hairline) solid var(--rule);
+  }
+  .metric__value {
+    order: -1;
+    font-size: var(--step-5);
+    line-height: 1;
+    color: var(--accent);
+    font-weight: 300;
+  }
+  .metric__label {
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+/**
+ * Side-by-side text columns, e.g. "The brief" next to "Constraints".
+ * <Columns>
+ *   <div><h4>The brief</h4><p>…</p></div>
+ *   <div><h4>Constraints</h4><p>…</p></div>
+ * </Columns>
+ */
+interface Props {
+  cols?: 2 | 3;
+  size?: 'content' | 'wide';
+}
+const { cols = 2, size = 'content' } = Astro.props;
+---
+
+<div class:list={['cols', size === 'wide' && 'breakout']} style={`--cols:${cols}`}>
+  <slot />
+</div>
+
+<style>
+  .cols {
+    display: grid;
+    gap: var(--space-5) var(--space-6);
+  }
+  @media (min-width: 48rem) {
+    .cols {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+  }
+  .cols > :global(*) {
+    padding-top: var(--space-3);
+    border-top: var(--hairline) solid var(--rule);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .cols :global(h4) {
+    margin: 0 0 var(--space-2) !important;
+    color: var(--ink);
+  }
+  .cols :global(p + p) {
+    margin-top: 0.75em;
+  }
+</style>

@@ -1,0 +1,87 @@
+---
+# ─────────────────────────────────────────────────────────────────────────────
+#  Case study scaffold. Files starting with "_" are ignored by the site.
+#  Copy this file, rename it (the filename becomes the URL: /work/<filename>)
+#  and remove the leading underscore.
+# ─────────────────────────────────────────────────────────────────────────────
+title: Project title in a single, specific sentence
+summary: One or two sentences on the problem, what you did and the result. Used on cards, in search results and on the social image.
+client: Client name
+industry: Industry
+disciplines: [Product strategy]          # used by the filter on /work
+role: Your role
+year: 2026
+duration: 8 weeks                        # optional
+team: 1 consultant, client team          # optional
+services: [Discovery, Design]
+metrics:                                 # up to 4 work best
+  - { value: '38%', label: 'Headline outcome', note: 'Context for the number' }
+cover: { pattern: arcs, tone: ink, seed: 1 }   # or: cover: ./images/cover.jpg
+coverAlt: Describe the cover for screen readers.
+links:
+  - { label: Live site, url: 'https://example.com' }
+featured: false                          # show on the home page
+order: 10                                # lower = earlier
+draft: true                              # visible in `pnpm dev` only
+---
+
+{/* Optional: import your images. Put them next to this file or in src/assets. */}
+{/* import hero from './images/hero.png'; */}
+
+Open with the situation in two or three sentences — who the client is, what was at stake and why it mattered. This first paragraph is set slightly larger, like a standfirst.
+
+## The brief
+
+What were you asked to do, and what did you discover the real problem was?
+
+<Columns>
+<div>
+
+#### What we heard
+
+Summarise research or stakeholder input.
+
+</div>
+<div>
+
+#### Constraints
+
+Budget, time, technology, politics.
+
+</div>
+</Columns>
+
+<Callout kind="decision" title="The key decision, stated plainly">
+Why you chose this direction. Kinds: note · decision · tradeoff · lesson · warning.
+</Callout>
+
+## The approach
+
+<FlowSteps title="How it works" highlight={2} steps={['Step one', { label: 'Step two', detail: 'With detail' }, 'Step three']} />
+
+<Figure alt="Describe the screenshot" file="src/content/work/your-project/images/screen.png" caption="Figures are numbered automatically." frame="browser" />
+
+<Comparison title="Options considered" columns={['Option A', 'Option B']} highlight={2} rows={[
+  { label: 'Criterion', values: ['Value', 'Value'] },
+  { label: 'Yes / no', values: [false, true] },
+]} />
+
+<Timeline title="Plan" total={8} units="Week" phases={[
+  { label: 'Discovery', start: 1, end: 2 },
+  { label: 'Design', start: 3, end: 6, accent: true },
+  { label: 'Launch', start: 7, end: 8 },
+]} />
+
+## Outcomes
+
+<MetricGrid metrics={[{ value: '38%', label: 'Outcome one' }, { value: '2×', label: 'Outcome two' }]} source="Where the numbers come from" />
+
+<BarChart title="A simple comparison" data={[{ label: 'Before', value: 10 }, { label: 'After', value: 24 }]} />
+
+<KeyFigure value="£1.2m" label="The single number that matters most" source="Source" />
+
+<PullQuote cite="Name Surname" role="Title, Company">A short, specific quote from the client.</PullQuote>
+
+<Callout kind="lesson" title="What you'd do differently">Honest reflection builds trust.</Callout>
+
+<Sources items={[{ label: 'Research or data source', note: 'Date' }]} />

@@ -1,0 +1,196 @@
+---
+import { config } from '../../site.config';
+import Monogram from '../ui/Monogram.astro';
+import Availability from '../ui/Availability.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import Icon from '../ui/Icon.astro';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
+const nav = config.nav.filter((item) => config.features.journal || item.href !== '/journal');
+---
+
+<header class="site-header" data-site-header>
+  <div class="page flex h-(--header-h) items-center justify-between gap-6">
+    <a href="/" class="group flex items-center gap-3" aria-label={`${config.identity.name} — home`}>
+      <Monogram />
+      <span class="hidden flex-col leading-tight sm:flex">
+        <span class="text-step--1 font-medium tracking-tight">{config.identity.name}</span>
+        <span class="folio hidden max-w-[22ch] truncate xl:block">{config.identity.role}</span>
+      </span>
+    </a>
+
+    <nav aria-label="Primary" class="hidden lg:block">
+      <ul class="flex items-center gap-8 text-step--1">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} class="link-draw" aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <span class="hidden 2xl:block"><Availability /></span>
+      {config.theme.allowToggle && <ThemeToggle />}
+
+      <details class="mobile-menu lg:hidden" data-mobile-menu>
+        <summary class="theme-toggle-like" aria-label="Menu">
+          <Icon name="menu" size={20} class="mm-open" />
+          <Icon name="close" size={20} class="mm-close" />
+        </summary>
+        <div class="mobile-menu__panel">
+          <nav aria-label="Mobile" class="page">
+            <ol class="mobile-menu__list">
+              {
+                nav.map((item, i) => (
+                  <li style={`--i:${i}`}>
+                    <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+                      <span class="folio">{String(i + 1).padStart(2, '0')}</span>
+                      <span class="mobile-menu__label">{item.label}</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ol>
+            <div class="mt-10 flex flex-col gap-4 border-t border-rule pt-6">
+              <Availability />
+              <a href={`mailto:${config.contact.email}`} class="text-step-1 link-draw self-start">
+                {config.contact.email}
+              </a>
+            </div>
+          </nav>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    border-bottom: var(--hairline) solid transparent;
+    transition:
+      border-color var(--dur-2),
+      transform var(--dur-3) var(--ease-out);
+  }
+  /* The blur lives on a pseudo-element: backdrop-filter on the header itself
+     would trap the fixed mobile-menu panel inside the header's box. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in oklab, var(--paper) 86%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  }
+  :global(.is-scrolled) .site-header {
+    border-bottom-color: var(--rule);
+  }
+  :global(.is-hidden-header) .site-header:not(:focus-within) {
+    transform: translateY(-100%);
+  }
+
+  .theme-toggle-like {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: var(--hairline) solid var(--rule);
+    cursor: pointer;
+    list-style: none;
+    position: relative;
+    z-index: calc(var(--z-header) + 2);
+  }
+  .theme-toggle-like::-webkit-details-marker {
+    display: none;
+  }
+  .mobile-menu :global(.mm-close) {
+    display: none;
+  }
+  .mobile-menu[open] :global(.mm-close) {
+    display: block;
+  }
+  .mobile-menu[open] :global(.mm-open) {
+    display: none;
+  }
+
+  .mobile-menu__panel {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-header) + 1);
+    padding-top: calc(var(--header-h) + var(--space-6));
+    padding-bottom: var(--space-7);
+    overflow-y: auto;
+    background: var(--paper);
+  }
+  .mobile-menu[open] .mobile-menu__panel {
+    animation: menu-in var(--dur-3) var(--ease-out) both;
+  }
+  .mobile-menu__list li {
+    border-top: var(--hairline) solid var(--rule);
+  }
+  .mobile-menu[open] .mobile-menu__list li {
+    animation: menu-item var(--dur-3) var(--ease-out) both;
+    animation-delay: calc(80ms + var(--i) * 50ms);
+  }
+  .mobile-menu__list a {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+  }
+  .mobile-menu__label {
+    font-family: var(--f-display);
+    font-size: var(--step-5);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: 1;
+  }
+  .mobile-menu__list a[aria-current='page'] .mobile-menu__label {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  @keyframes menu-in {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes menu-item {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+</style>
+
+<script>
+  // Lock scroll while the mobile menu is open; close on Escape.
+  const menu = document.querySelector<HTMLDetailsElement>('[data-mobile-menu]');
+  if (menu) {
+    menu.addEventListener('toggle', () => {
+      document.documentElement.style.overflow = menu.open ? 'hidden' : '';
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+    matchMedia('(min-width: 64rem)').addEventListener('change', (e) => {
+      if (e.matches) menu.open = false;
+    });
+  }
+</script>

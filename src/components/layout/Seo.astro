@@ -1,0 +1,59 @@
+---
+import { config } from '../../site.config';
+import { pageTitle } from '../../lib/utils';
+
+export interface SeoProps {
+  title?: string;
+  description?: string;
+  /** Absolute path of the OG image, e.g. `/og/work/foo.png`. */
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  publishedAt?: Date;
+  updatedAt?: Date;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = config.site.description,
+  image = '/og/index.png',
+  imageAlt = `${config.identity.name} — ${config.identity.role}`,
+  type = 'website',
+  publishedAt,
+  updatedAt,
+  noindex = false,
+} = Astro.props as SeoProps;
+
+const base = Astro.site ?? new URL(config.site.url);
+const canonical = new URL(Astro.url.pathname, base);
+const imageUrl = new URL(image, base);
+const fullTitle = pageTitle(title);
+const twitter = config.seo.twitter?.replace(/^@/, '');
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+<meta name="author" content={config.identity.name} />
+
+<meta property="og:type" content={type} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:site_name" content={config.identity.name} />
+<meta property="og:locale" content={config.site.locale.replace('-', '_')} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={imageAlt} />
+{publishedAt && <meta property="article:published_time" content={publishedAt.toISOString()} />}
+{updatedAt && <meta property="article:modified_time" content={updatedAt.toISOString()} />}
+
+<meta name="twitter:card" content="summary_large_image" />
+{twitter && <meta name="twitter:site" content={`@${twitter}`} />}
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />

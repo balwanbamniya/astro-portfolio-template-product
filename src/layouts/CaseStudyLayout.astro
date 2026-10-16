@@ -1,0 +1,185 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import ProjectCover from '../components/ui/ProjectCover.astro';
+import Toc from '../components/ui/Toc.astro';
+import ReadingProgress from '../components/ui/ReadingProgress.astro';
+import { config } from '../site.config';
+import { absoluteUrl } from '../lib/utils';
+import type { WorkEntry } from '../lib/content';
+
+interface Props {
+  entry: WorkEntry;
+  index: number;
+  total: number;
+  headings: MarkdownHeading[];
+  next?: WorkEntry;
+}
+const { entry, index, total, headings, next } = Astro.props;
+const d = entry.data;
+const no = String(index + 1).padStart(2, '0');
+
+const facts = [
+  ['Client', d.client],
+  ['Industry', d.industry],
+  ['Role', d.role],
+  ['Year', d.year],
+  ['Duration', d.duration],
+  ['Team', d.team],
+].filter(([, v]) => v) as [string, string][];
+
+const schema = {
+  '@type': 'CreativeWork',
+  name: d.title,
+  abstract: d.summary,
+  url: absoluteUrl(`/work/${entry.id}`),
+  dateCreated: d.year,
+  author: { '@id': `${config.site.url}/#person` },
+  about: d.industry,
+  keywords: [...d.disciplines, ...d.services].join(', '),
+};
+---
+
+<BaseLayout title={d.seo.title ?? d.title} description={d.seo.description ?? d.summary} type="article" schema={schema}>
+  <ReadingProgress />
+  <article data-article>
+    <!-- Title page -->
+    <header class="page">
+      <div class="flex items-center justify-between gap-4 border-b border-rule py-3" data-reveal="fade">
+        <a href="/work" class="folio link-draw group"><span class="arrow inline-block rotate-180">→</span> All work</a>
+        <p class="folio">Case study {no} / {String(total).padStart(2, '0')}</p>
+      </div>
+
+      <div class="grid-page gap-y-10 pt-12 pb-12 md:pt-20">
+        <div class="col-span-full lg:col-span-8">
+          <p class="kicker mb-6 flex flex-wrap items-center gap-3" data-reveal="fade">
+            <span class="inline-block h-px w-10 bg-accent"></span>
+            {d.disciplines.join(' · ')}
+          </p>
+          <h1 class="title" data-reveal="rise">{d.title}</h1>
+          <p class="lede mt-8 !max-w-[52ch]" data-reveal style="--i:1">{d.summary}</p>
+        </div>
+
+        <aside class="col-span-full self-end md:col-span-8 lg:col-span-4" aria-label="Project details" data-reveal style="--i:2">
+          <dl class="grid grid-cols-2 border-t border-ink">
+            {
+              facts.map(([k, v]) => (
+                <div class="border-b border-rule py-3 pr-3">
+                  <dt class="folio">{k}</dt>
+                  <dd class="mt-1 text-step--1">{v}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          {
+            d.services.length > 0 && (
+              <div class="border-b border-rule py-3">
+                <p class="folio">Services</p>
+                <ul class="mt-2 flex flex-wrap gap-1.5">
+                  {d.services.map((s) => (
+                    <li class="tag">{s}</li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+          {
+            d.links.length > 0 && (
+              <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+                {d.links.map((l) => (
+                  <li>
+                    <a href={l.url} class="link-draw group text-step--1" target="_blank" rel="noopener">
+                      {l.label} <span class="arrow arrow-ne">↗</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </aside>
+      </div>
+
+      <div data-reveal="wipe">
+        <ProjectCover cover={d.cover} alt={d.coverAlt} number={`No. ${no}`} label={d.client} aspect="21/9" sizes="100vw" eager class="!aspect-[4/3] md:!aspect-[21/9]" />
+      </div>
+
+      {
+        d.metrics.length > 0 && (
+          <section aria-label="At a glance" class="mt-10">
+            <p class="kicker border-t border-ink py-3">At a glance</p>
+            <dl class="grid grid-cols-1 border-t border-rule sm:grid-cols-2 lg:grid-cols-4">
+              {d.metrics.map((m, i) => (
+                <div class="flex flex-col gap-2 border-b border-rule py-6 sm:pr-6 lg:border-r lg:px-6 lg:first:pl-0 lg:last:border-r-0" data-reveal style={`--i:${i}`}>
+                  <dd class="numeral order-1 text-step-5 leading-none text-accent" data-count={m.value}>
+                    {m.value}
+                  </dd>
+                  <dt class="order-2 text-step--1 font-medium">{m.label}</dt>
+                  {m.note && <dd class="folio order-3">{m.note}</dd>}
+                </div>
+              ))}
+            </dl>
+          </section>
+        )
+      }
+    </header>
+
+    <!-- Body -->
+    <div class="page article-grid py-(--section-tight)">
+      <div class="article-rail hidden xl:block">
+        <Toc headings={headings} />
+      </div>
+      <div class="prose-folio min-w-0">
+        <slot />
+        {
+          d.confidential && (
+            <p class="folio !mt-16 border-t border-rule pt-4">
+              Sample case study. Client name, figures and details are illustrative and included to demonstrate the template.
+            </p>
+          )
+        }
+      </div>
+    </div>
+  </article>
+
+  <!-- Next chapter -->
+  {
+    next && (
+      <nav class="page pb-(--section)" aria-label="Next case study">
+        <a href={`/work/${next.id}`} class="group grid-page items-end gap-y-6 border-t border-ink pt-3">
+          <p class="kicker col-span-full">Next case study</p>
+          <div class="col-span-full md:col-span-5 lg:col-span-7">
+            <p class="folio mb-3">{next.data.client}</p>
+            <p class="display transition-colors duration-300 group-hover:text-accent-text">
+              {next.data.title} <span class="arrow text-ink-muted">→</span>
+            </p>
+          </div>
+          <div class="col-span-full md:col-span-3 lg:col-span-5">
+            <ProjectCover cover={next.data.cover} alt="" aspect="16/10" sizes="(min-width: 64rem) 40vw, 100vw" />
+          </div>
+        </a>
+      </nav>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .article-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: center;
+  }
+  .article-grid > .prose-folio {
+    width: 100%;
+    max-width: 46rem;
+    margin-inline: auto;
+  }
+  @media (min-width: 80rem) {
+    .article-grid {
+      grid-template-columns: 1fr minmax(0, 46rem) 1fr;
+      column-gap: var(--gutter);
+    }
+    .article-rail {
+      max-width: 15rem;
+    }
+  }
+</style>

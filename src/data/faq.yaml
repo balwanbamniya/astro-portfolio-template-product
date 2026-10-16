@@ -1,0 +1,20 @@
+- id: start
+  order: 1
+  question: How soon can we start?
+  answer: Engagements usually begin two to four weeks after we agree on scope. The current availability is shown at the top of every page.
+- id: pricing
+  order: 2
+  question: How do you price projects?
+  answer: Fixed-fee per phase, agreed up front, with a clear list of deliverables. Retainers are billed monthly. I'm happy to work within an existing budget and shape scope around it.
+- id: remote
+  order: 3
+  question: Do you work remotely?
+  answer: Yes — most work is remote with focused in-person workshops when they add real value. I overlap comfortably with European and US East Coast hours.
+- id: team
+  order: 4
+  question: Do you work alone or with a team?
+  answer: I lead every engagement personally and bring in trusted specialists — researchers, illustrators, engineers — when the work calls for it.
+- id: tools
+  order: 5
+  question: What do you need from us?
+  answer: A decision-maker who can give feedback weekly, access to existing research and data, and an hour with the people closest to your customers.

@@ -1,0 +1,25 @@
+# Career timeline on /about. Newest first (lowest order).
+- id: independent
+  order: 1
+  role: Independent Consultant
+  organisation: Lane Studio
+  period: 2021 — Now
+  summary: Strategy, design systems and identity work for scale-ups, public-sector teams and established brands across Europe and North America.
+- id: head-of-design
+  order: 2
+  role: Head of Product Design
+  organisation: A Series C fintech
+  period: 2018 — 2021
+  summary: Grew the design team from 4 to 22, introduced the company's first design system and led the redesign of the core banking app.
+- id: senior-designer
+  order: 3
+  role: Senior Designer
+  organisation: A global design consultancy
+  period: 2015 — 2018
+  summary: Led service-design and brand programmes for healthcare, mobility and retail clients in four countries.
+- id: designer
+  order: 4
+  role: Designer
+  organisation: An independent branding studio
+  period: 2012 — 2015
+  summary: Identity, editorial and packaging design for cultural institutions and consumer brands.

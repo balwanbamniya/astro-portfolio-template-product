@@ -1,0 +1,12 @@
+# Client and partner names for the home and about pages.
+# Sample names are fictional — replace with your own (or remove the section in site.config.ts).
+- { id: northfield, name: Northfield Capital, sector: Finance }
+- { id: halcyon, name: Halcyon Health, sector: Healthcare }
+- { id: orbit, name: Orbit Freight, sector: Logistics }
+- { id: verdant, name: Verdant Energy, sector: Energy }
+- { id: atlas, name: Atlas Public Labs, sector: Public sector }
+- { id: marlow, name: Marlow & Finch, sector: Retail }
+- { id: kite, name: Kite Mobility, sector: Mobility }
+- { id: oakline, name: Oakline Insurance, sector: Insurance }
+- { id: studio-nine, name: Studio Nine, sector: Media }
+- { id: lumen, name: Lumen Education, sector: Education }

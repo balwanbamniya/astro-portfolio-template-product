@@ -1,0 +1,40 @@
+---
+/**
+ * Section opener: numeral + kicker on a ruled line, then title and lede.
+ * Mirrors the chapter openers of a printed report.
+ */
+import { inlineEm } from '../../lib/utils';
+
+interface Props {
+  number?: string | number;
+  kicker: string;
+  title: string;
+  lede?: string;
+  /** Optional link on the right of the rule, e.g. "All work →". */
+  action?: { label: string; href: string };
+  as?: 'h1' | 'h2';
+  size?: 'heading' | 'title';
+}
+const { number, kicker, title, lede, action, as: Tag = 'h2', size = 'heading' } = Astro.props;
+const num = typeof number === 'number' ? String(number).padStart(2, '0') : number;
+---
+
+<header class="section-header">
+  <div class="flex items-baseline justify-between gap-4 border-t border-ink pt-3" data-reveal="fade">
+    <p class="kicker flex gap-3">
+      {num && <span class="text-accent-text">{num}</span>}
+      <span>{kicker}</span>
+    </p>
+    {
+      action && (
+        <a href={action.href} class="kicker link-draw group shrink-0 !text-ink">
+          {action.label} <span class="arrow">→</span>
+        </a>
+      )
+    }
+  </div>
+  <div class="grid-page mt-6 gap-y-5 md:mt-10">
+    <Tag class:list={[size, 'em-accent col-span-full lg:col-span-8']} data-reveal set:html={inlineEm(title)} />
+    {lede && <p class="lede col-span-full self-end md:col-span-6 lg:col-span-4" data-reveal style="--i:1">{lede}</p>}
+  </div>
+</header>

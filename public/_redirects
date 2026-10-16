@@ -1,0 +1,5 @@
+# Cloudflare Pages redirects — https://developers.cloudflare.com/pages/configuration/redirects/
+# Format: <from> <to> [status]
+# Examples (uncomment to use):
+# /portfolio      /work          301
+# /blog/*         /journal/:splat 301

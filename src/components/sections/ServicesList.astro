@@ -1,0 +1,62 @@
+---
+import { getData } from '../../lib/content';
+import SectionHeader from '../ui/SectionHeader.astro';
+import { config } from '../../site.config';
+
+interface Props {
+  number: number;
+}
+const { number } = Astro.props;
+const services = await getData('services');
+---
+
+<section id="services" class="page section" aria-label="Services">
+  <SectionHeader number={number} {...config.home.headings.services} action={{ label: 'Services & process', href: '/services' }} />
+  <ol class="mt-12 border-t border-ink md:mt-16">
+    {
+      services.map((s, i) => (
+        <li class="border-b border-rule" data-reveal style={`--i:${i}`}>
+          <a href={`/services#${s.id}`} class="service-row group grid-page gap-y-3 py-7 md:py-9">
+            <span class="folio col-span-1 pt-2 text-accent-text">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="subheading col-span-3 md:col-span-3 lg:col-span-4">{s.data.title}</h3>
+            <p class="meta col-span-full md:col-span-4 md:col-start-5 lg:col-span-5 lg:col-start-6">{s.data.summary}</p>
+            <p class="col-span-full flex items-start justify-between gap-4 md:col-start-5 lg:col-span-2 lg:col-start-11 lg:flex-col lg:items-end lg:text-right">
+              <span class="folio">{s.data.duration}</span>
+              <span class="arrow text-step-2 leading-none" aria-hidden="true">→</span>
+            </p>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .service-row {
+    position: relative;
+    transition: color var(--dur-2);
+  }
+  .service-row::before {
+    content: '';
+    position: absolute;
+    inset: -1px auto -1px 0;
+    width: 100%;
+    background: var(--paper-2);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform var(--dur-3) var(--ease-out);
+    z-index: -1;
+  }
+  .service-row:hover::before {
+    transform: scaleY(1);
+  }
+  .service-row:hover h3 {
+    color: var(--accent-text);
+  }
+  @media (min-width: 64rem) {
+    .service-row::before {
+      inset-inline: calc(var(--space-4) * -1);
+      width: calc(100% + var(--space-4) * 2);
+    }
+  }
+</style>

@@ -1,0 +1,17 @@
+# Client quotes. `featured: true` appears on the home page.
+- id: priya
+  featured: true
+  quote: Avery has a rare ability to make a room of opinionated people agree on what matters — and then make it real. Our product finally looks like the company we're trying to be.
+  name: Priya Raman
+  title: Chief Product Officer
+  organisation: Northfield Capital
+- id: tomas
+  quote: The design system paid for itself within a quarter. Engineers stopped asking 'which button?' and started shipping.
+  name: Tomás Ferreira
+  title: VP Engineering
+  organisation: Orbit Freight
+- id: hannah
+  quote: Calm, rigorous and genuinely collaborative. Every decision came with a reason we could repeat to our board.
+  name: Hannah Okafor
+  title: Director of Digital Services
+  organisation: Halcyon Health

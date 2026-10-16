@@ -1,0 +1,21 @@
+# The engagement process shown on /services.
+- id: listen
+  order: 1
+  title: Listen
+  duration: Week 1
+  summary: Interviews, data and a close read of what already exists. We agree on the real problem and how we'll know it's solved.
+- id: frame
+  order: 2
+  title: Frame
+  duration: Weeks 2–3
+  summary: Principles, opportunity areas and a shortlist of directions — tested early with the people who'll use the result.
+- id: make
+  order: 3
+  title: Make
+  duration: Weeks 3–8
+  summary: Iterative design and prototyping in short cycles, with weekly reviews and decisions logged in the open.
+- id: handover
+  order: 4
+  title: Hand over
+  duration: Final week
+  summary: Documentation, training and a clean transfer of ownership so the work keeps its quality long after I've gone.

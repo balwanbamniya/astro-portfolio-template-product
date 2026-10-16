@@ -1,0 +1,66 @@
+/* Case studies print like a bound case-study book. */
+@media print {
+  @page {
+    size: A4;
+    margin: 18mm 16mm 20mm;
+  }
+
+  :root,
+  [data-theme] {
+    --paper: #fff;
+    --paper-2: #f4f4f2;
+    --paper-3: #fafaf9;
+    --ink: #111;
+    --ink-muted: #444;
+    --rule: #ccc;
+    color-scheme: light;
+  }
+
+  body::before,
+  .no-print,
+  header[data-site-header],
+  footer[data-site-footer],
+  [data-toc],
+  [data-progress] {
+    display: none !important;
+  }
+
+  body {
+    font-size: 10.5pt;
+  }
+
+  .prose-folio h2 {
+    break-before: page;
+    break-after: avoid;
+  }
+  .prose-folio h3 {
+    break-after: avoid;
+  }
+  figure,
+  aside,
+  table,
+  .breakout {
+    break-inside: avoid;
+  }
+
+  .breakout,
+  .bleed {
+    width: 100% !important;
+    margin-inline: 0 !important;
+  }
+
+  .prose-folio a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+    color: #666;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+  [data-draw] .draw-line {
+    stroke-dashoffset: 0 !important;
+  }
+}

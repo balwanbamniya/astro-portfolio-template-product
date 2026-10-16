@@ -1,0 +1,17 @@
+---
+import { config } from '../../site.config';
+const { cloudflareToken, plausibleDomain } = config.analytics;
+const enabled = import.meta.env.PROD;
+---
+
+{
+  enabled && cloudflareToken && (
+    <script
+      is:inline
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon={JSON.stringify({ token: cloudflareToken })}
+    />
+  )
+}
+{enabled && plausibleDomain && <script is:inline defer data-domain={plausibleDomain} src="https://plausible.io/js/script.js" />}

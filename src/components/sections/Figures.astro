@@ -1,0 +1,30 @@
+---
+import { config } from '../../site.config';
+import SectionHeader from '../ui/SectionHeader.astro';
+
+interface Props {
+  number: number;
+}
+const { number } = Astro.props;
+const figures = config.home.figures;
+---
+
+<section id="figures" class="surface section" aria-label="By the numbers">
+  <div class="page">
+    <SectionHeader number={number} {...config.home.headings.figures} />
+    <dl class="mt-12 grid grid-cols-1 border-t border-ink sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+      {
+        figures.map((f, i) => (
+          <div class="flex flex-col gap-3 border-b border-rule py-8 sm:px-6 sm:odd:border-r sm:odd:pl-0 lg:border-r lg:pl-6 lg:first:pl-0 lg:last:border-r-0" data-reveal style={`--i:${i}`}>
+            <dt class="folio order-2 !text-ink">{f.label}</dt>
+            <dd class="numeral order-1 text-step-6 leading-none font-light tracking-tight" data-count={f.value}>
+              {f.value}
+            </dd>
+            {f.note && <dd class="order-3 text-step--1 text-ink-muted">{f.note}</dd>}
+          </div>
+        ))
+      }
+    </dl>
+    <p class="folio mt-6">Figures as of {config.site.edition.year}. Replace these in <code>src/site.config.ts</code>.</p>
+  </div>
+</section>

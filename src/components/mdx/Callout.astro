@@ -1,0 +1,87 @@
+---
+/**
+ * <Callout kind="decision" title="Ship the ledger view first">…</Callout>
+ * kinds: note · decision · tradeoff · lesson · warning
+ */
+interface Props {
+  kind?: 'note' | 'decision' | 'tradeoff' | 'lesson' | 'warning';
+  title?: string;
+}
+const { kind = 'note', title } = Astro.props;
+const labels = { note: 'Note', decision: 'Decision', tradeoff: 'Trade-off', lesson: 'In hindsight', warning: 'Caution' };
+const glyphs = { note: '¶', decision: '◆', tradeoff: '⇄', lesson: '↺', warning: '!' };
+---
+
+<aside class:list={['callout', `callout--${kind}`]} data-reveal>
+  <p class="callout__label">
+    <span class="callout__glyph" aria-hidden="true">{glyphs[kind]}</span>
+    {labels[kind]}
+  </p>
+  <div class="callout__body">
+    {title && <p class="callout__title">{title}</p>}
+    <div class="callout__content"><slot /></div>
+  </div>
+</aside>
+
+<style>
+  .callout {
+    --c: var(--accent);
+    display: grid;
+    gap: var(--space-3) var(--space-5);
+    padding: var(--space-5);
+    background: var(--paper-2);
+    border-top: var(--rule-heavy) solid var(--c);
+    max-width: var(--measure);
+  }
+  @media (min-width: 40rem) {
+    .callout {
+      grid-template-columns: 8.5rem 1fr;
+    }
+  }
+  .callout--tradeoff,
+  .callout--note {
+    --c: var(--ink);
+  }
+  .callout--lesson {
+    --c: var(--chart-3);
+  }
+  .callout--warning {
+    --c: #c2410c;
+  }
+  .callout__label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--f-mono);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+  .callout__glyph {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    border: var(--hairline) solid currentColor;
+    color: var(--c);
+    font-size: 0.7rem;
+  }
+  .callout__title {
+    font-family: var(--f-display);
+    font-size: var(--step-2);
+    font-weight: var(--display-weight);
+    letter-spacing: calc(var(--display-tracking) / 2);
+    line-height: 1.2;
+    margin-bottom: var(--space-2);
+  }
+  .callout__content {
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+  .callout__content :global(p + p) {
+    margin-top: 0.75em;
+  }
+</style>

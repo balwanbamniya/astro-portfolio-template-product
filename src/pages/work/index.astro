@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
+import WorkCard from '../../components/ui/WorkCard.astro';
+import { getPage, getWork } from '../../lib/content';
+import { slugify } from '../../lib/utils';
+
+const work = await getWork();
+const page = await getPage('work');
+const disciplines = [...new Set(work.flatMap((w) => w.data.disciplines))].sort();
+---
+
+<BaseLayout title={page.title} description={page.description}>
+  <PageHeader kicker={page.kicker} title={page.heading} lede={page.lede} folio={`${work.length} entries`} />
+
+  <section class="page pb-(--section)" aria-label="All case studies">
+    <!-- Index table (desktop) -->
+    <div class="work-index hidden md:block" data-reveal="fade">
+      <div class="grid-page border-t border-ink py-3">
+        <p class="kicker col-span-1">No.</p>
+        <p class="kicker col-span-3 lg:col-span-5">Project</p>
+        <p class="kicker col-span-2 lg:col-span-3">Client</p>
+        <p class="kicker col-span-1 lg:col-span-2">Discipline</p>
+        <p class="kicker col-span-1 text-right">Year</p>
+      </div>
+      <ol>
+        {
+          work.map((w, i) => (
+            <li class="border-t border-rule">
+              <a href={`/work/${w.id}`} class="work-row group grid-page items-baseline py-5">
+                <span class="folio col-span-1 text-accent-text">{String(i + 1).padStart(2, '0')}</span>
+                <span class="col-span-3 font-display text-step-2 tracking-tight lg:col-span-5">
+                  {w.data.title} <span class="arrow arrow-ne text-step-0 text-ink-muted">↗</span>
+                </span>
+                <span class="meta col-span-2 lg:col-span-3">{w.data.client}</span>
+                <span class="meta col-span-1 lg:col-span-2">{w.data.disciplines[0]}</span>
+                <span class="folio col-span-1 text-right">{w.data.year}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <!-- Filter -->
+    <div class="mt-(--section-tight) flex flex-wrap items-center gap-2 border-t border-ink pt-4" role="group" aria-label="Filter by discipline" data-filter>
+      <p class="kicker mr-3">Filter</p>
+      <button type="button" class="tag filter-btn" aria-pressed="true" data-filter-value="all">All</button>
+      {
+        disciplines.map((d) => (
+          <button type="button" class="tag filter-btn" aria-pressed="false" data-filter-value={slugify(d)}>
+            {d}
+          </button>
+        ))
+      }
+    </div>
+
+    <ul class="mt-10 grid-page gap-y-16" data-filter-list>
+      {
+        work.map((w, i) => (
+          <li class="col-span-full md:col-span-4 lg:col-span-6" data-tags={w.data.disciplines.map(slugify).join(' ')}>
+            <WorkCard entry={w} index={i} headingLevel="h2" eager={i < 2} />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="meta mt-10 hidden" data-filter-empty>No case studies in this discipline yet.</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .work-row {
+    position: relative;
+    transition: color var(--dur-2);
+  }
+  .work-row:hover {
+    color: var(--accent-text);
+  }
+  .filter-btn {
+    cursor: pointer;
+    transition:
+      background var(--dur-1),
+      color var(--dur-1),
+      border-color var(--dur-1);
+  }
+  .filter-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .filter-btn[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+</style>
+
+<script>
+  const group = document.querySelector('[data-filter]');
+  const items = document.querySelectorAll<HTMLElement>('[data-filter-list] > li');
+  const empty = document.querySelector<HTMLElement>('[data-filter-empty]');
+  group?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter-value]');
+    if (!btn) return;
+    const value = btn.dataset.filterValue!;
+    group.querySelectorAll('[data-filter-value]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    let shown = 0;
+    items.forEach((li) => {
+      const match = value === 'all' || li.dataset.tags!.split(' ').includes(value);
+      li.hidden = !match;
+      if (match) {
+        shown++;
+        li.querySelector('[data-reveal]')?.classList.add('is-in');
+      }
+    });
+    empty?.classList.toggle('hidden', shown > 0);
+  });
+</script>

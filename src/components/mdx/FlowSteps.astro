@@ -1,0 +1,112 @@
+---
+/**
+ * <FlowSteps title="Onboarding flow" steps={["Invite", { label: "Verify", detail: "ID + address" }, "Fund"]} />
+ */
+import FigureFrame from './FigureFrame.astro';
+
+interface Step {
+  label: string;
+  detail?: string;
+}
+interface Props {
+  title?: string;
+  caption?: string;
+  steps: Array<Step | string>;
+  size?: 'content' | 'wide';
+  /** Highlight one step (1-based). */
+  highlight?: number;
+}
+const { title, caption, steps, size = 'wide', highlight } = Astro.props;
+const items = steps.map((s) => (typeof s === 'string' ? { label: s } : s));
+---
+
+<FigureFrame title={title} caption={caption} size={size}>
+  <ol class="flow" data-draw style={`--n:${items.length}`}>
+    {
+      items.map((step, i) => (
+        <li class:list={['flow__step', highlight === i + 1 && 'is-highlight']}>
+          <div class="flow__head">
+            <span class="flow__node" data-pop style={`--d:${i * 1.2}`}>
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            {i < items.length - 1 && (
+              <svg class="flow__link" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 5H100" pathLength="1" style={`--d:${i * 1.2 + 0.6}`} />
+              </svg>
+            )}
+          </div>
+          <p class="flow__label">{step.label}</p>
+          {step.detail && <p class="flow__detail">{step.detail}</p>}
+        </li>
+      ))
+    }
+  </ol>
+</FigureFrame>
+
+<style>
+  .flow {
+    display: grid;
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+  }
+  @media (min-width: 48rem) {
+    .flow {
+      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+      gap: 0;
+    }
+  }
+  .flow__step {
+    position: relative;
+    padding-right: var(--space-4);
+  }
+  .flow__head {
+    display: flex;
+    align-items: center;
+    margin-bottom: var(--space-4);
+  }
+  .flow__node {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    border: var(--hairline) solid var(--ink);
+    background: var(--paper);
+    font-family: var(--f-mono);
+    font-size: var(--step--2);
+  }
+  .is-highlight .flow__node {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .flow__link {
+    display: none;
+    flex: 1;
+    height: 10px;
+    margin-inline: var(--space-2);
+    overflow: visible;
+  }
+  @media (min-width: 48rem) {
+    .flow__link {
+      display: block;
+    }
+  }
+  .flow__link path {
+    fill: none;
+    stroke: var(--ink-muted);
+    stroke-width: 1;
+  }
+  .flow__label {
+    font-family: var(--f-display);
+    font-size: var(--step-1);
+    font-weight: var(--display-weight);
+    line-height: 1.25;
+  }
+  .flow__detail {
+    margin-top: var(--space-1);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+</style>

@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
+import JournalList from '../../components/sections/JournalList.astro';
+import { getJournal } from '../../lib/content';
+import { config } from '../../site.config';
+
+if (!config.features.journal) return Astro.redirect('/');
+const posts = await getJournal();
+const byYear = Map.groupBy(posts, (p) => p.data.publishedAt.getFullYear());
+const h = config.home.headings.journal;
+---
+
+<BaseLayout title="Journal" description={h.lede ?? 'Notes and essays.'}>
+  <PageHeader kicker={h.kicker} title={h.title} lede={h.lede} folio={`${posts.length} entries`}>
+    <a slot="aside" href="/rss.xml" class="folio link-draw self-start">Subscribe via RSS ↗</a>
+  </PageHeader>
+  <section class="page pb-(--section)" aria-label="All entries">
+    {
+      [...byYear].map(([year, entries]) => (
+        <div class="grid-page mb-16 gap-y-6">
+          <h2 class="numeral col-span-full text-step-4 text-ink-subtle lg:col-span-2">{year}</h2>
+          <div class="col-span-full lg:col-span-10">
+            <JournalList entries={entries} headingLevel="h3" />
+          </div>
+        </div>
+      ))
+    }
+    {posts.length === 0 && <p class="meta">No entries yet.</p>}
+  </section>
+</BaseLayout>

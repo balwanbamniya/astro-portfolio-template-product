@@ -1,0 +1,126 @@
+---
+import { config } from '../../site.config';
+import { presets } from '../../theme/presets';
+import Availability from '../ui/Availability.astro';
+
+interface Props {
+  /** Hide the large CTA (e.g. on the contact page itself). */
+  cta?: boolean;
+}
+const { cta = true } = Astro.props;
+const year = new Date().getFullYear();
+const fonts = presets[config.theme.preset].fonts;
+const nav = config.nav.filter((item) => config.features.journal || item.href !== '/journal');
+---
+
+<footer class="site-footer surface-ink" data-site-footer>
+  <div class="page">
+    {
+      cta && (
+        <section class="grid-page gap-y-8 pt-(--section) pb-(--section-tight)" aria-labelledby="footer-cta">
+          <div class="col-span-full lg:col-span-9">
+            <p class="kicker" data-reveal="fade">Next chapter</p>
+            <h2 id="footer-cta" class="display em-accent mt-6" data-reveal>
+              Have a project <em>in mind?</em>
+            </h2>
+          </div>
+          <div class="col-span-full flex flex-col justify-end gap-5 lg:col-span-3" data-reveal style="--i:2">
+            <Availability />
+            <a href={`mailto:${config.contact.email}`} class="footer-email link-draw self-start">
+              {config.contact.email}
+            </a>
+            <div class="flex flex-wrap gap-3">
+              <a href="/contact" class="btn btn-invert group">
+                Start a project <span class="arrow">→</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <div class="grid-page gap-y-10 border-t border-rule py-12">
+      <div class="col-span-2 md:col-span-2 lg:col-span-3">
+        <p class="kicker">Index</p>
+        <ul class="mt-4 space-y-2 text-step--1">
+          {
+            nav.map((item) => (
+              <li>
+                <a class="link-draw" href={item.href}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="col-span-2 md:col-span-2 lg:col-span-3">
+        <p class="kicker">Elsewhere</p>
+        <ul class="mt-4 space-y-2 text-step--1">
+          {
+            config.socials.map((s) => (
+              <li>
+                <a class="link-draw group" href={s.url} rel="me noopener" target="_blank">
+                  {s.label} <span class="arrow arrow-ne text-ink-muted">↗</span>
+                </a>
+              </li>
+            ))
+          }
+          {
+            config.features.journal && (
+              <li>
+                <a class="link-draw" href="/rss.xml">
+                  RSS feed
+                </a>
+              </li>
+            )
+          }
+        </ul>
+      </div>
+      <div class="col-span-full md:col-span-4 lg:col-span-6 lg:text-right">
+        <p class="kicker">Colophon</p>
+        <p class="mt-4 text-step--1 text-ink-muted">
+          {config.identity.location}<br />
+          Local time <time class="tabular-nums text-fg" data-clock data-tz={config.identity.timezone}>--:--</time>
+        </p>
+        <p class="mt-4 text-step--1 text-ink-muted">
+          Set in {fonts.display.family}, {fonts.body.family} &amp; {fonts.mono.family}.{" "}
+          <a href="/colophon" class="link-draw text-fg">About this site</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-col items-start justify-between gap-4 border-t border-rule py-6 sm:flex-row sm:items-center">
+      <p class="folio">
+        © {year} {config.identity.name} · {config.site.edition.volume} / {config.site.edition.year}
+      </p>
+      <a href="#top" class="folio link-draw group">Back to top <span class="arrow inline-block -rotate-90">→</span></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+  }
+  .site-footer :global(.status-dot[data-status='closed']) {
+    color: var(--ink-muted);
+  }
+  .footer-email {
+    font-family: var(--f-display);
+    font-size: var(--step-2);
+    font-weight: var(--display-weight);
+    letter-spacing: calc(var(--display-tracking) / 2);
+    overflow-wrap: anywhere;
+  }
+  .btn-invert {
+    background: var(--s-fg);
+    color: var(--s-bg);
+  }
+  .btn-invert::after {
+    background: var(--accent);
+  }
+  .btn-invert:hover {
+    color: var(--on-accent);
+  }
+</style>

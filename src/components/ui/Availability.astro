@@ -1,0 +1,14 @@
+---
+import { config } from '../../site.config';
+interface Props {
+  class?: string;
+  compact?: boolean;
+}
+const { class: className, compact = false } = Astro.props;
+const { status, label } = config.identity.availability;
+---
+
+<span class:list={['inline-flex items-center gap-2.5 text-step--1 text-ink-muted', className]}>
+  <span class="status-dot" data-status={status}></span>
+  {compact ? <span class="sr-only">{label}</span> : <span>{label}</span>}
+</span>

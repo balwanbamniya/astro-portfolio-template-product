@@ -1,0 +1,75 @@
+---
+/**
+ * <PullQuote cite="Head of Operations">The first tool our field team asked to keep.</PullQuote>
+ */
+interface Props {
+  cite?: string;
+  role?: string;
+}
+const { cite, role } = Astro.props;
+---
+
+<figure class="pq breakout" data-reveal>
+  <span class="pq__mark" aria-hidden="true">“</span>
+  <blockquote class="pq__quote"><slot /></blockquote>
+  {
+    cite && (
+      <figcaption class="pq__cite">
+        <span class="pq__rule" />
+        <span>
+          <span class="block font-medium text-ink">{cite}</span>
+          {role && <span class="meta">{role}</span>}
+        </span>
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .pq {
+    position: relative;
+    display: grid;
+    gap: var(--space-5);
+    padding-block: var(--space-6);
+    border-block: var(--hairline) solid var(--ink);
+  }
+  @media (min-width: 64rem) {
+    .pq {
+      grid-template-columns: 6rem 1fr;
+      column-gap: var(--space-6);
+    }
+    .pq__cite {
+      grid-column: 2;
+    }
+  }
+  .pq__mark {
+    font-family: var(--f-display);
+    font-size: 7rem;
+    line-height: 0.7;
+    color: var(--accent);
+    font-style: italic;
+  }
+  .pq__quote {
+    font-family: var(--f-display);
+    font-size: var(--step-4);
+    font-weight: var(--display-italic-weight);
+    font-style: italic;
+    letter-spacing: var(--display-tracking);
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  .pq__quote :global(p) {
+    margin: 0;
+  }
+  .pq__cite {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: var(--step--1);
+  }
+  .pq__rule {
+    width: 3rem;
+    height: 1px;
+    background: var(--ink);
+  }
+</style>

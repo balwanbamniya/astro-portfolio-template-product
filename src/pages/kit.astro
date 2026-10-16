@@ -1,0 +1,139 @@
+---
+/**
+ * Design-system reference. Shows tokens, type roles and components with the
+ * active preset. Disable with `features.kit: false` in site.config.ts.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import ProjectCover from '../components/ui/ProjectCover.astro';
+import Availability from '../components/ui/Availability.astro';
+import Callout from '../components/mdx/Callout.astro';
+import MetricGrid from '../components/mdx/MetricGrid.astro';
+import BarChart from '../components/mdx/BarChart.astro';
+import { config } from '../site.config';
+import { presets } from '../theme/presets';
+
+if (!config.features.kit) return Astro.redirect('/');
+
+const preset = presets[config.theme.preset];
+const colors = [
+  ['paper', '--paper'],
+  ['paper-2', '--paper-2'],
+  ['paper-3', '--paper-3'],
+  ['rule', '--rule'],
+  ['ink-subtle', '--ink-subtle'],
+  ['ink-muted', '--ink-muted'],
+  ['ink', '--ink'],
+  ['accent', '--accent'],
+  ['accent-text', '--accent-text'],
+  ['highlight', '--highlight'],
+  ['chart-1', '--chart-1'],
+  ['chart-2', '--chart-2'],
+  ['chart-3', '--chart-3'],
+  ['chart-4', '--chart-4'],
+];
+const steps = [7, 6, 5, 4, 3, 2, 1, 0, -1, -2];
+const space = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const patterns = ['arcs', 'grid', 'bars', 'rings', 'contours', 'stack'] as const;
+const tones = ['ink', 'accent', 'paper'] as const;
+---
+
+<BaseLayout title="Design kit" noindex>
+  <PageHeader kicker="Design kit" title="The *system,* on one page." lede="Tokens, type and components for the active preset. Switch presets in site.config.ts — or toggle dark mode — and everything here updates." folio={`Preset: ${preset.label}`} />
+
+  <div class="page flex flex-col gap-(--section) pb-(--section)">
+    <section>
+      <SectionHeader number="01" kicker="Colour" title="Semantic palette" lede="Use the Tailwind utilities (bg-paper, text-ink-muted, border-rule, text-accent…) — never raw hex values." />
+      <ul class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
+        {
+          colors.map(([name, v]) => (
+            <li>
+              <span class="block aspect-square rounded-(--radius-1) border border-rule" style={`background:var(${v})`} />
+              <p class="mt-2 text-step--1 font-medium">{name}</p>
+              <p class="folio">{v}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section>
+      <SectionHeader number="02" kicker="Typography" title="Fluid type scale" lede={`${preset.fonts.display.family} for display, ${preset.fonts.body.family} for text, ${preset.fonts.mono.family} for meta.`} />
+      <ol class="mt-10 border-t border-ink">
+        {
+          steps.map((s) => (
+            <li class="grid-page items-baseline gap-y-1 border-b border-rule py-4">
+              <span class="folio col-span-1">--step-{s}</span>
+              <span class:list={['col-span-3 truncate md:col-span-7 lg:col-span-11', s >= 2 ? 'font-display tracking-tight' : '']} style={`font-size:var(--step-${s});line-height:1.1`}>
+                {s >= 2 ? 'Considered by design' : 'The quick brown fox jumps over the lazy dog'}
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="mt-10 grid gap-8 md:grid-cols-2">
+        <div class="flex flex-col gap-3 border-t border-rule pt-4">
+          <p class="kicker">.kicker — section labels</p>
+          <p class="folio">.folio — running heads, captions, dates</p>
+          <p class="lede">.lede — introductory paragraphs that set up a page.</p>
+          <p class="meta">.meta — secondary text, summaries and descriptions.</p>
+        </div>
+        <div class="flex flex-col gap-3 border-t border-rule pt-4">
+          <p class="title em-accent">.title <em>italic</em></p>
+          <p class="heading">.heading</p>
+          <p class="subheading">.subheading</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <SectionHeader number="03" kicker="Space" title="Spacing scale" />
+      <ul class="mt-10 flex flex-col gap-2">
+        {
+          space.map((n) => (
+            <li class="flex items-center gap-4">
+              <span class="folio w-24">--space-{n}</span>
+              <span class="h-3 bg-accent" style={`width:var(--space-${n})`} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section>
+      <SectionHeader number="04" kicker="Controls" title="Buttons, tags & links" />
+      <div class="mt-10 flex flex-wrap items-center gap-4">
+        <a href="#" class="btn btn-primary group">Primary <span class="arrow">→</span></a>
+        <a href="#" class="btn btn-secondary">Secondary</a>
+        <a href="#" class="btn btn-ghost link-draw">Ghost link</a>
+        <span class="tag">Tag</span>
+        <a href="#" class="link">Inline link</a>
+        <Availability />
+      </div>
+    </section>
+
+    <section>
+      <SectionHeader number="05" kicker="Covers" title="Generative covers" lede="Six patterns × three tones. Set a pattern, tone and seed in any case study's frontmatter — or use an image." />
+      <ul class="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3">
+        {
+          patterns.map((pattern, i) => (
+            <li>
+              <ProjectCover cover={{ pattern, tone: tones[i % 3]!, seed: i + 3 }} number={pattern} aspect="4/3" />
+              <p class="folio mt-2">
+                {pattern} · {tones[i % 3]}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="prose-folio">
+      <SectionHeader number="06" kicker="Case-study kit" title="A few MDX components" lede="See docs/COMPONENTS.md and the sample case studies for all sixteen." />
+      <Callout kind="decision" title="Callouts frame the moments that mattered">Use them for decisions, trade-offs and lessons — sparingly.</Callout>
+      <MetricGrid metrics={[{ value: '38%', label: 'Faster onboarding' }, { value: '2.4×', label: 'Weekly active teams' }, { value: '−61%', label: 'Support tickets' }]} />
+      <BarChart title="Example bar chart" data={[{ label: 'Q1', value: 12 }, { label: 'Q2', value: 18 }, { label: 'Q3', value: 23 }, { label: 'Q4', value: 31 }]} />
+    </section>
+  </div>
+</BaseLayout>

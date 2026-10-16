@@ -1,0 +1,38 @@
+---
+import { config } from '../../site.config';
+import Icon from './Icon.astro';
+const email = config.contact.email;
+---
+
+<div class="flex flex-wrap items-center gap-3">
+  <a href={`mailto:${email}`} class="copy-email__address link-draw">{email}</a>
+  <button type="button" class="tag cursor-pointer hover:border-ink hover:text-ink" data-copy={email} aria-label="Copy email address">
+    <Icon name="copy" size={14} />
+    <span data-copy-label>Copy</span>
+  </button>
+</div>
+
+<style>
+  .copy-email__address {
+    font-family: var(--f-display);
+    font-size: var(--step-3);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    overflow-wrap: anywhere;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    const label = btn.querySelector('[data-copy-label]')!;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy!);
+        label.textContent = 'Copied';
+      } catch {
+        label.textContent = 'Press ⌘C';
+      }
+      setTimeout(() => (label.textContent = 'Copy'), 2000);
+    });
+  });
+</script>

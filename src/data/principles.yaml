@@ -1,0 +1,13 @@
+# "How I work" principles on /about.
+- id: clarity
+  order: 1
+  title: Clarity over cleverness
+  body: The best solution is usually the one a new team member understands on their first day. I design for comprehension first.
+- id: evidence
+  order: 2
+  title: Evidence, then taste
+  body: Research and data set the direction; craft and judgement make it memorable. Neither works alone.
+- id: systems
+  order: 3
+  title: Systems that outlast me
+  body: Every engagement ends with documentation, tooling and people who can carry the work forward without me.
