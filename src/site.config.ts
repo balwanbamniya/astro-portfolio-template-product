@@ -152,7 +152,7 @@ export const config: SiteConfig = {
     portrait: '',
   },
   site: {
-    url: 'https://www.example.com',
+    url: 'https://astro-folio.pages.dev',
     locale: 'en',
     titleTemplate: '%s — Avery Lane',
     description:
