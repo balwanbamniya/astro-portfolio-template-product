@@ -164,8 +164,8 @@ export const config: SiteConfig = {
     bookingUrl: 'https://cal.com/',
     form: {
       enabled: true,
-      endpoint: '',
-      accessKey: '',
+      endpoint: 'https://api.web3forms.com/submit',
+      accessKey: '047ffa7b-02bd-42a7-bf3f-94d3b477e525',
       projectTypes: ['Product strategy', 'Design system', 'Brand identity', 'Research & discovery', 'Something else'],
       budgets: ['Under $10k', '$10k – $25k', '$25k – $50k', '$50k +', 'Not sure yet'],
     },
