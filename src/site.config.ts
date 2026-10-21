@@ -160,7 +160,7 @@ export const config: SiteConfig = {
     edition: { volume: 'Vol. 07', year: '2026' },
   },
   contact: {
-    email: 'hello@example.com',
+    email: 'hello@balwanbamniya.xyz',
     bookingUrl: 'https://cal.com/',
     form: {
       enabled: true,
